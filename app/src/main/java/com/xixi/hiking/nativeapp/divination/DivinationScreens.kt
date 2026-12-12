@@ -361,9 +361,46 @@ private fun LiuYaoResultScreen(
     r: com.xixi.hiking.nativeapp.divination.LiuYaoResult,
     onBack: () -> Unit
 ) {
+    val dark = LocalIsDark.current
+    val fc = when (r.fortune) {
+        Fortune.GOOD -> if (dark) Palette.successOnDark else Palette.success
+        Fortune.BAD -> if (dark) Palette.dangerOnDark else Palette.danger
+        Fortune.NEUTRAL -> if (dark) Color(0xFFFCD34D) else Palette.warnDeep
+    }
+    // ★与小六壬结果页同款翻牌动画
+    val flip = remember { Animatable(0.80f) }
+    LaunchedEffect(Unit) { flip.animateTo(1f, animationSpec = tween(420)) }
+
     PageScaffold {
-        PageHeader("排盘结果", "${r.method} · ${r.lunarText} · ${r.benName}之${r.bianName}", onBack)
+        PageHeader("排盘结果", "${r.method} · ${r.lunarText}", onBack)
         Spacer(Modifier.height(18.dp))
+
+        // 主卦卡（翻牌动画 + 40sp 大字卦名 + 吉凶胶囊）—— 与小六壬结果页一致
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .glassPanel(corner = Radii.CARD).padding(20.dp)
+                .graphicsLayer {
+                    scaleX = flip.value; scaleY = flip.value
+                    rotationX = (1f - flip.value) * 24f
+                }
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(r.benName, fontSize = 40.sp, fontWeight = FontWeight.Black, color = fc)
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
+                    .background(fc.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(r.fortune.label, fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = fc)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("${r.benUpper}上 ${r.benLower}下 · ${r.palace}宫 · 变卦 ${r.bianName}",
+                fontSize = Type.CAPTION, color = InkSecondary)
+            Spacer(Modifier.height(12.dp))
+            Text("世爻 ${r.shi} · 应爻 ${r.ying} · ${r.dayStem}${r.dayBranch}日",
+                fontSize = Type.TINY, color = InkMuted)
+        }
+
+        Spacer(Modifier.height(14.dp))
         LiuYaoResultView(r)
     }
 }
