@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      ★必须显式声明 INTERNET（2026-11-02 发现的致命遗漏）：
+        debug 构建 AGP 会自动注入这条权限，所以调试时一切正常；
+        但 release 包不会自动加 —— 装到手机上「检查更新」「WebDAV 同步」全部失败，
+        而且报错是 SecurityException，用户只看到"同步失败"。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ★2026-11-03 计划到期 / 备份提醒（对齐 Web 版通知）。Android 13+ 需运行时授权 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- ★2026-11-03 保存图片到相册（分享卡 / 收款码）。
+        Android 10+ 走 MediaStore，**不需要任何权限**；
+        Android 9 及以下只能写公共目录，需要这条 —— 用 maxSdkVersion 限死 28，
+        新系统上不会出现在权限列表里（免得用户以为要读相册）。
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!--
+      ★★2026-11-09 应用内更新必需（Android 8.0 起）。
+        没有这条，下载完的 APK 调 ACTION_VIEW 会被系统直接拒绝 ——
+        表现为"点更新没反应"，而且不抛异常（只是 startActivity 静默失败）。
+
+        ⚠️ 这是**普通权限**（声明即生效，不弹框），但用户还必须单独授权
+        "安装未知应用"（设置 → 特殊权限）。代码里用 canRequestPackageInstalls()
+        检查并跳转授权页，见 ApkDownloader.install()。
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!--
+      ★2026-11-10 计划提醒（真定时）：
+        · RECEIVE_BOOT_COMPLETED —— 手机重启后 AlarmManager 里的闹钟全部清空，
+          没有这条，用户重启一次，之后所有计划提醒静默失效。
+        · 闹钟本身用 setAndAllowWhileIdle，**不需要** SCHEDULE_EXACT_ALARM
+          （那个是特殊权限，Android 13 起要用户手动开，为了"早八点提醒"去逼一道权限墙不值）。
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:fullBackupContent="false"
+        android:label="XiXiの占卜屋"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- ★2026-11-10 计划到点提醒的接收器（AlarmManager 触发） -->
+        <receiver
+            android:name=".data.PlanAlarmReceiver"
+            android:exported="false" />
+
+        <!-- ★2026-11-10 开机重排：重启后闹钟全丢，必须重排一次 -->
+        <receiver
+            android:name=".data.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

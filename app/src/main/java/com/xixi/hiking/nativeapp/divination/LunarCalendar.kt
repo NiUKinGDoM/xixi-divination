@@ -1,0 +1,40 @@
+package com.xixi.hiking.nativeapp.divination
+
+import android.icu.util.ChineseCalendar
+import java.util.Calendar
+import java.util.GregorianCalendar
+
+/**
+ * 农历转换器 —— 基于 Android 系统自带的 [ChineseCalendar]（ICU），API 24+ 可用。
+ *
+ * 不用手抄 lunarInfo 表：那套压缩编码极易抄错一位就整段年份偏移，
+ * 系统 ICU 日历经过完整校验，零维护、绝对准确。minSdk=24 正好支持。
+ *
+ * 只提供小六壬需要的：农历月、农历日、时辰索引。
+ */
+object LunarCalendar {
+
+    data class Lunar(val year: Int, val month: Int, val day: Int, val isLeap: Boolean, val hourIndex: Int)
+
+    /** 公历 Calendar → 农历（月/日/时辰索引） */
+    fun fromCalendar(cal: Calendar): Lunar {
+        val cc = ChineseCalendar()
+        cc.timeInMillis = cal.timeInMillis
+        return Lunar(
+            year = cc.get(ChineseCalendar.YEAR),
+            month = cc.get(ChineseCalendar.MONTH) + 1, // ICU 月从 0 起
+            day = cc.get(ChineseCalendar.DAY_OF_MONTH),
+            isLeap = cc.get(ChineseCalendar.IS_LEAP_MONTH) != 0,
+            hourIndex = hourToShichen(cal.get(Calendar.HOUR_OF_DAY))
+        )
+    }
+
+    /** 公历年月日 → 农历（时辰按传入 hour，默认 0=子） */
+    fun fromSolar(year: Int, month: Int, day: Int, hour: Int): Lunar {
+        val greg = GregorianCalendar(year, month - 1, day, hour, 0)
+        return fromCalendar(greg)
+    }
+
+    /** 小时 → 时辰索引：子0 丑1 寅2 卯3 辰4 巳5 午6 未7 申8 酉9 戌10 亥11 */
+    fun hourToShichen(hour: Int): Int = ((hour + 1) / 2) % 12
+}

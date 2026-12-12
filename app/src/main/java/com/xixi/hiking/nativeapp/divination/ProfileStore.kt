@@ -1,0 +1,71 @@
+package com.xixi.hiking.nativeapp.divination
+
+import android.content.Context
+import com.xixi.hiking.nativeapp.data.Prefs
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * 用户档案存储（本地 SharedPreferences，纯离线）。
+ *
+ * 设计口径：
+ *  - 支持多用户：昵称 / 性别 / 生辰；生辰**仅作档案**，不参与小六壬起卦
+ *    （小六壬按问事当时的农历月日时起卦，与出生八字无关）。
+ *  - 默认有一个「我」的档案，用户可增删切换。
+ */
+data class DivProfile(
+    val id: String,
+    val nickname: String,
+    val gender: String,   // "男" | "女" | "保密"
+    val birthday: String  // "YYYY-MM-DD" 或空
+)
+
+object ProfileStore {
+    private const val KEY_PROFILES = "div_profiles"      // JSON 数组
+    private const val KEY_CURRENT = "div_current_profile" // 当前用户 id
+
+    fun load(ctx: Context): List<DivProfile> {
+        val raw = Prefs.getString(ctx, KEY_PROFILES, "")
+        if (raw.isBlank()) return listOf(defaultProfile())
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                DivProfile(
+                    id = o.optString("id", ""),
+                    nickname = o.optString("nickname", "我"),
+                    gender = o.optString("gender", "保密"),
+                    birthday = o.optString("birthday", "")
+                )
+            }
+        } catch (t: Throwable) {
+            listOf(defaultProfile())
+        }
+    }
+
+    fun save(ctx: Context, list: List<DivProfile>) {
+        val arr = JSONArray()
+        list.forEach { p ->
+            val o = JSONObject()
+            o.put("id", p.id)
+            o.put("nickname", p.nickname)
+            o.put("gender", p.gender)
+            o.put("birthday", p.birthday)
+            arr.put(o)
+        }
+        Prefs.setString(ctx, KEY_PROFILES, arr.toString())
+    }
+
+    fun currentId(ctx: Context): String = Prefs.getString(ctx, KEY_CURRENT, "me")
+
+    fun setCurrent(ctx: Context, id: String) = Prefs.setString(ctx, KEY_CURRENT, id)
+
+    fun current(ctx: Context): DivProfile {
+        val id = currentId(ctx)
+        return load(ctx).firstOrNull { it.id == id } ?: load(ctx).firstOrNull() ?: defaultProfile()
+    }
+
+    fun defaultProfile() = DivProfile("me", "我", "保密", "")
+
+    fun newId() = "u" + System.currentTimeMillis()
+}

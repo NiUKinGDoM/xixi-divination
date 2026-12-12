@@ -1,0 +1,646 @@
+package com.xixi.hiking.nativeapp.divination
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.HistoryEdu
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.xixi.hiking.nativeapp.ui.GlassButton
+import com.xixi.hiking.nativeapp.ui.GlassConfirm
+import com.xixi.hiking.nativeapp.ui.settings.ChangelogDialog
+import com.xixi.hiking.nativeapp.ui.settings.SettingsGroup
+import com.xixi.hiking.nativeapp.ui.settings.SettingsItem
+import com.xixi.hiking.nativeapp.ui.settings.GlassSwitch
+import com.xixi.hiking.nativeapp.ui.GlassOverlay
+import com.xixi.hiking.nativeapp.ui.GlassSegmented
+import com.xixi.hiking.nativeapp.ui.GlassTextField
+import com.xixi.hiking.nativeapp.ui.LocalOverlayClose
+import com.xixi.hiking.nativeapp.ui.glassPanel
+import com.xixi.hiking.nativeapp.ui.safeClickable
+import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassChip
+import com.xixi.hiking.nativeapp.ui.liquid.liquidGlassSurface
+import com.xixi.hiking.nativeapp.ui.theme.AccentIndigo
+import com.xixi.hiking.nativeapp.ui.theme.Ink
+import com.xixi.hiking.nativeapp.ui.theme.InkMuted
+import com.xixi.hiking.nativeapp.ui.theme.InkSecondary
+import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
+import com.xixi.hiking.nativeapp.ui.theme.Palette
+import com.xixi.hiking.nativeapp.ui.theme.Radii
+import com.xixi.hiking.nativeapp.ui.theme.Type
+import java.util.Calendar
+
+/** 农历生日格式化："1990-05-20" → "1990年五月初五" */
+private fun formatLunarBirthday(raw: String): String {
+    val p = raw.split("-")
+    val y = p.getOrNull(0) ?: return raw
+    val m = p.getOrNull(1)?.toIntOrNull() ?: return raw
+    val d = p.getOrNull(2)?.toIntOrNull() ?: return raw
+    val months = listOf("正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊")
+    val days = listOf("初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+        "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+        "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十")
+    return if (m in 1..12 && d in 1..30) "${y}年${months[m - 1]}月${days[d - 1]}" else raw
+}
+
+/** 页面路由：一个东西一个页面 */
+sealed class DivPage {
+    object Home : DivPage()
+    object Cast : DivPage()                       // 小六壬·起卦页
+    data class Result(val r: LiuRenResult, val who: String) : DivPage()  // 小六壬·结果页
+    object LiuYao : DivPage()
+    object Settings : DivPage()
+}
+
+/** 根：页面栈 + 转场动画。themeMode 由 MainActivity 持有，设置页可改。 */
+@Composable
+fun DivinationApp(themeMode: String, onThemeChange: (String) -> Unit) {
+    var page by remember { mutableStateOf<DivPage>(DivPage.Home) }
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = {
+            (slideInHorizontally { w -> (w * 0.14f).toInt() } + fadeIn(tween(240))) togetherWith
+                (slideOutHorizontally { w -> -(w * 0.10f).toInt() } + fadeOut(tween(180)))
+        },
+        label = "divPage"
+    ) { target ->
+        when (target) {
+            DivPage.Home -> HomeScreen(
+                onSmallLiuRen = { page = DivPage.Cast },
+                onLiuYao = { page = DivPage.LiuYao },
+                onSettings = { page = DivPage.Settings }
+            )
+            DivPage.Cast -> CastScreen(
+                onBack = { page = DivPage.Home },
+                onResult = { r, who -> page = DivPage.Result(r, who) }
+            )
+            is DivPage.Result -> ResultScreen(
+                r = target.r, who = target.who,
+                onBack = { page = DivPage.Home },
+                onAgain = { page = DivPage.Cast }
+            )
+            DivPage.LiuYao -> LiuYaoPlaceholder(onBack = { page = DivPage.Home })
+            DivPage.Settings -> SettingsScreen(
+                themeMode = themeMode, onThemeChange = onThemeChange,
+                onBack = { page = DivPage.Home }
+            )
+        }
+    }
+}
+
+// ═══ 通用 ═══
+@Composable
+private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit) {
+    Column {
+        Text("‹ 返回", fontSize = Type.BODY, color = AccentIndigo,
+            modifier = Modifier.safeClickable(onClick = onBack).padding(vertical = 4.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(title, fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(4.dp))
+        Text(subtitle, fontSize = Type.CAPTION, color = InkSecondary)
+    }
+}
+
+@Composable
+private fun PageScaffold(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp).padding(top = 92.dp, bottom = 40.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, fontSize = Type.H3, fontWeight = FontWeight.Bold, color = Ink)
+}
+
+// ═══ 首页 ═══
+@Composable
+private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettings: () -> Unit) {
+    val ctx = LocalContext.current
+    var profile by remember { mutableStateOf(ProfileStore.current(ctx)) }
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp).padding(top = 92.dp, bottom = 40.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("XiXiの占卜屋", fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.height(4.dp))
+                Text("想测哪个，就点哪个", fontSize = Type.CAPTION, color = InkSecondary)
+            }
+            Box(
+                modifier = Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
+                    .liquidGlassChip(corner = Radii.PILL)
+                    .safeClickable(onClick = onSettings).padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Person, null, tint = InkSecondary, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(profile.nickname.ifBlank { "我" }, fontSize = Type.TINY, color = Ink)
+                }
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        EntryCard(Icons.Filled.AutoStories, "小六壬", "马前课 · 月日时三宫落位，一卦速断",
+            if (LocalIsDark.current) Color(0xFF93C5FD) else Color(0xFF2563EB), onSmallLiuRen)
+        Spacer(Modifier.height(16.dp))
+        EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 · 装卦排盘（开发中）",
+            if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
+        Spacer(Modifier.height(16.dp))
+        EntryCard(Icons.Filled.Settings, "设置", "深浅色 · 用户档案",
+            if (LocalIsDark.current) Color(0xFF9CA3AF) else Color(0xFF64748B), onSettings)
+        Spacer(Modifier.height(24.dp))
+        Text("占卜为传统文化娱乐参考，不构成任何决策依据。",
+            fontSize = Type.TINY, color = InkMuted, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun EntryCard(icon: ImageVector, title: String, subtitle: String, tint: Color, onClick: () -> Unit) {
+    val dark = LocalIsDark.current
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .glassPanel(corner = Radii.CARD)
+            .safeClickable(onClick = onClick).padding(20.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(Radii.SUB.dp))
+                .background(tint.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, fontSize = Type.H2, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, fontSize = Type.CAPTION, color = InkSecondary)
+            }
+        }
+    }
+}
+
+// ═══ 起卦页 ═══
+@Composable
+private fun CastScreen(onBack: () -> Unit, onResult: (LiuRenResult, String) -> Unit) {
+    val dark = LocalIsDark.current
+    val ctx = LocalContext.current
+    val who = remember { ProfileStore.current(ctx).nickname.ifBlank { "我" } }
+    val nowLunar = remember { LunarCalendar.fromCalendar(Calendar.getInstance()) }
+    var month by remember { mutableStateOf(nowLunar.month) }
+    var day by remember { mutableStateOf(nowLunar.day) }
+    var shichen by remember { mutableStateOf(nowLunar.hourIndex) }
+
+    fun doCast() {
+        val solar = with(Calendar.getInstance()) {
+            "${get(Calendar.YEAR)}-${get(Calendar.MONTH) + 1}-${get(Calendar.DAY_OF_MONTH)}"
+        }
+        onResult(LiuRenEngine.cast(month, day, shichen, solar), who)
+    }
+
+    PageScaffold {
+        PageHeader("小六壬 · 起卦", "问卦人：$who · 月起大安，日顺数，时落宫", onBack)
+        Spacer(Modifier.height(22.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .glassPanel(corner = Radii.CARD).padding(16.dp)
+        ) {
+            Box(Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.BUTTON)
+                .safeClickable {
+                    val l = LunarCalendar.fromCalendar(Calendar.getInstance())
+                    month = l.month; day = l.day; shichen = l.hourIndex
+                }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Refresh, null, tint = Ink, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("现在", fontSize = Type.BODY, fontWeight = FontWeight.SemiBold, color = Ink)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            PickerRow("农历月", "$month 月", { month = if (month <= 1) 12 else month - 1 }, { month = if (month >= 12) 1 else month + 1 })
+            Spacer(Modifier.height(10.dp))
+            PickerRow("农历日", "$day 日", { day = if (day <= 1) 30 else day - 1 }, { day = if (day >= 30) 1 else day + 1 })
+            Spacer(Modifier.height(10.dp))
+            PickerRow("时辰", LiuRenData.shichenNames[shichen] + "时", { shichen = (shichen + 11) % 12 }, { shichen = (shichen + 1) % 12 })
+        }
+        Spacer(Modifier.height(22.dp))
+        Box(Modifier.fillMaxWidth()) { GlassButton("起 卦", onClick = { doCast() }, primary = true) }
+        Spacer(Modifier.height(10.dp))
+        Text("起卦后跳转到结果页", fontSize = Type.TINY, color = InkMuted,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun PickerRow(label: String, value: String, onPrev: () -> Unit, onNext: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = Type.LABEL, color = InkSecondary, modifier = Modifier.width(56.dp))
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(Radii.INPUT.dp)).liquidGlassChip(corner = Radii.INPUT)
+            .safeClickable(onClick = onPrev), contentAlignment = Alignment.Center) {
+            Text("−", fontSize = 20.sp, color = Ink)
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(value, fontSize = Type.H2, fontWeight = FontWeight.Bold, color = Ink,
+            modifier = Modifier.width(64.dp), textAlign = TextAlign.Center)
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(Radii.INPUT.dp)).liquidGlassChip(corner = Radii.INPUT)
+            .safeClickable(onClick = onNext), contentAlignment = Alignment.Center) {
+            Text("＋", fontSize = 18.sp, color = Ink)
+        }
+    }
+}
+
+// ═══ 结果页：翻牌动画 + 结构化文案 ═══
+@Composable
+private fun ResultScreen(r: LiuRenResult, who: String, onBack: () -> Unit, onAgain: () -> Unit) {
+    val dark = LocalIsDark.current
+    val fc = when (r.result.fortune) {
+        Fortune.GOOD -> if (dark) Palette.successOnDark else Palette.success
+        Fortune.BAD -> if (dark) Palette.dangerOnDark else Palette.danger
+        Fortune.NEUTRAL -> if (dark) Color(0xFFFCD34D) else Palette.warnDeep
+    }
+    val flip = remember { Animatable(0.80f) }
+    LaunchedEffect(Unit) { flip.animateTo(1f, animationSpec = tween(420)) }
+
+    PageScaffold {
+        PageHeader("起卦结果", "问卦人：$who · 农历${r.lunarMonth}月${r.lunarDay}日 ${r.shichenName}时", onBack)
+        Spacer(Modifier.height(18.dp))
+
+        // 主卦卡（带翻牌动画）
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .glassPanel(corner = Radii.CARD).padding(20.dp)
+                .graphicsLayer {
+                    scaleX = flip.value; scaleY = flip.value
+                    rotationX = (1f - flip.value) * 24f
+                }
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(r.result.name, fontSize = 40.sp, fontWeight = FontWeight.Black, color = fc)
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
+                    .background(fc.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(r.result.fortune.label, fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = fc)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("${r.result.element} · ${r.result.direction} · ${r.result.god}", fontSize = Type.CAPTION, color = InkSecondary)
+            Spacer(Modifier.height(18.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically) {
+                PalaceChip("月宫", r.monthPalaceName)
+                Text("›", fontSize = 22.sp, color = InkMuted)
+                PalaceChip("日宫", r.dayPalaceName)
+                Text("›", fontSize = 22.sp, color = InkMuted)
+                PalaceChip("时宫", r.hourPalaceName, highlight = true)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("时宫为主，月日为辅", fontSize = Type.TINY, color = InkMuted, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
+        }
+
+        Spacer(Modifier.height(14.dp))
+        TextCard("断语 · 原文", r.result.verse)
+        Spacer(Modifier.height(10.dp))
+        TextCard("白话 · 总论", r.result.plain)
+
+        Spacer(Modifier.height(14.dp))
+        YijiCard(yi = r.result.yi, ji = r.result.ji)
+
+        Spacer(Modifier.height(10.dp))
+        TextCard("应期", r.result.timing)
+        Spacer(Modifier.height(10.dp))
+        TextCard("类象", r.result.image)
+
+        Spacer(Modifier.height(14.dp))
+        SectionTitle("分问事")
+        Spacer(Modifier.height(8.dp))
+        r.result.matters.forEach { m ->
+            TextCard(text = m)
+            Spacer(Modifier.height(8.dp))
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.fillMaxWidth()) { GlassButton("再起一卦", onClick = onAgain, primary = true) }
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth()) { GlassButton("返回首页", onClick = onBack) }
+    }
+}
+
+@Composable
+private fun TextCard(title: String? = null, text: String) {
+    val dark = LocalIsDark.current
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .glassPanel(corner = Radii.SUB).padding(16.dp)
+    ) {
+        if (title != null) {
+            Text(title, fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(8.dp))
+        }
+        Text(text, fontSize = Type.BODY, color = InkSecondary, lineHeight = 22.sp)
+    }
+}
+
+@Composable
+private fun YijiCard(yi: String, ji: String) {
+    val dark = LocalIsDark.current
+    val yiColor = if (dark) Palette.successOnDark else Palette.success
+    val jiColor = if (dark) Palette.dangerOnDark else Palette.danger
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .glassPanel(corner = Radii.SUB).padding(16.dp)
+    ) {
+        Row {
+            Text("宜", fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = yiColor,
+                modifier = Modifier.width(34.dp))
+            Text(yi, fontSize = Type.BODY, color = Ink, modifier = Modifier.weight(1f), lineHeight = 22.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row {
+            Text("忌", fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = jiColor,
+                modifier = Modifier.width(34.dp))
+            Text(ji, fontSize = Type.BODY, color = Ink, modifier = Modifier.weight(1f), lineHeight = 22.sp)
+        }
+    }
+}
+
+@Composable
+private fun PalaceChip(label: String, name: String, highlight: Boolean = false) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, fontSize = Type.TINY, color = InkMuted)
+        Spacer(Modifier.height(4.dp))
+        Box(Modifier.clip(RoundedCornerShape(Radii.INPUT.dp))
+            .liquidGlassChip(corner = Radii.INPUT, strong = highlight)
+            .padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(name, fontSize = Type.BODY, fontWeight = FontWeight.SemiBold, color = Ink)
+        }
+    }
+}
+
+// ═══ 六爻占位 ═══
+@Composable
+private fun LiuYaoPlaceholder(onBack: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 92.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("‹ 返回", fontSize = Type.BODY, color = AccentIndigo,
+            modifier = Modifier.safeClickable(onClick = onBack))
+        Spacer(Modifier.height(60.dp))
+        Icon(Icons.Filled.Casino, null, tint = InkMuted, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(16.dp))
+        Text("六爻排盘 · 开发中", fontSize = Type.H2, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(8.dp))
+        Text("摇铜钱、装卦、纳甲六亲，正在搭建中", fontSize = Type.CAPTION, color = InkSecondary, textAlign = TextAlign.Center)
+    }
+}
+
+// ═══ 设置页：完全复用原生版 SettingsGroup / SettingsItem / GlassSwitch ═══
+@Composable
+private fun SettingsScreen(themeMode: String, onThemeChange: (String) -> Unit, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val dark = LocalIsDark.current
+    var profiles by remember { mutableStateOf(ProfileStore.load(ctx)) }
+    var currentId by remember { mutableStateOf(ProfileStore.currentId(ctx)) }
+    var editing by remember { mutableStateOf<DivProfile?>(null) }
+    var confirmingDelete by remember { mutableStateOf<DivProfile?>(null) }
+    var showChangelog by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    fun persist(list: List<DivProfile>) {
+        profiles = list
+        ProfileStore.save(ctx, list)
+    }
+
+    // 主题两颗开关（照抄原生 AppearanceSection）
+    val followSystem = themeMode == "auto"
+    val darkOn = if (followSystem) dark else themeMode == "dark"
+
+    PageScaffold {
+        PageHeader("设置", "外观与用户档案", onBack)
+        Spacer(Modifier.height(16.dp))
+
+        SettingsGroup(title = "外观", icon = Icons.Filled.Palette) {
+            SettingsItem(
+                icon = Icons.Filled.BrightnessAuto,
+                title = "跟随系统外观模式", desc = "跟随系统深浅色", topGap = 0,
+                trailing = {
+                    GlassSwitch(checked = followSystem, tag = "sw_follow") { on ->
+                        onThemeChange(if (on) "auto" else if (dark) "dark" else "light")
+                    }
+                }
+            )
+            SettingsItem(
+                icon = Icons.Filled.DarkMode,
+                title = "外观模式",
+                desc = if (followSystem) "跟随系统时由系统决定" else "手动切换深色 / 浅色",
+                topGap = 10,
+                trailing = {
+                    GlassSwitch(checked = darkOn, tag = "sw_dark", enabled = !followSystem) { d ->
+                        onThemeChange(if (d) "dark" else "light")
+                    }
+                }
+            )
+        }
+
+        SettingsGroup(title = "用户档案", icon = Icons.Filled.Person) {
+            Text("小六壬按问事当时的时间起卦，与生辰无关；生辰仅作档案记录。",
+                fontSize = Type.TINY, color = InkMuted, lineHeight = 18.sp)
+            Spacer(Modifier.height(8.dp))
+            profiles.forEach { p ->
+                SettingsItem(
+                    icon = Icons.Filled.Person,
+                    title = p.nickname.ifBlank { "（未命名）" },
+                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "农历生辰未填" else "农历生辰 ${formatLunarBirthday(p.birthday)}"}",
+                    titleSuffix = if (p.id == currentId) "当前" else null,
+                    topGap = 8,
+                    onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
+                    trailing = {
+                        Text("编辑", fontSize = Type.CAPTION, color = AccentIndigo,
+                            modifier = Modifier.safeClickable(onClick = { editing = p })
+                                .padding(horizontal = 6.dp, vertical = 6.dp))
+                    }
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth()) {
+                GlassButton("添加用户", onClick = {
+                    editing = DivProfile(ProfileStore.newId(), "", "保密", "")
+                })
+            }
+        }
+
+        SettingsGroup(title = "关于", icon = Icons.Filled.HistoryEdu) {
+            SettingsItem(
+                icon = Icons.Filled.HistoryEdu,
+                title = "更新日志", desc = "查看各版本更新内容", topGap = 0,
+                onClick = { showChangelog = true }
+            )
+        }
+    }
+
+    if (showChangelog) ChangelogDialog(entries = DivChangelog, onDismiss = { showChangelog = false })
+
+    editing?.let { p ->
+        ProfileEditDialog(
+            profile = p, onDismiss = { editing = null },
+            onSave = { saved ->
+                val exists = profiles.any { it.id == saved.id }
+                persist(if (exists) profiles.map { if (it.id == saved.id) saved else it } else profiles + saved)
+                if (saved.id == currentId) ProfileStore.setCurrent(ctx, saved.id)
+                editing = null
+            },
+            onDelete = if (profiles.size > 1 && profiles.any { it.id == p.id }) {
+                { confirmingDelete = p; editing = null }
+            } else null,
+            onPickDate = { showDatePicker = true }
+        )
+    }
+
+    // 农历生日选择器（年/农历月/农历日，仅档案不参与起卦）
+    if (showDatePicker && editing != null) {
+        val cur = editing!!
+        LunarDatePicker(
+            initial = cur.birthday.ifBlank { "1990-01-01" },
+            onDismiss = { showDatePicker = false },
+            onConfirm = { date ->
+                editing = cur.copy(birthday = date)
+                showDatePicker = false
+            }
+        )
+    }
+
+    confirmingDelete?.let { p ->
+        GlassConfirm(
+            title = "删除用户", message = "确定删除「${p.nickname}」的档案？",
+            confirmText = "删除", danger = true,
+            onConfirm = {
+                val next = profiles.filter { it.id != p.id }
+                persist(next)
+                if (currentId == p.id) {
+                    currentId = next.firstOrNull()?.id ?: ""
+                    ProfileStore.setCurrent(ctx, currentId)
+                }
+                confirmingDelete = null
+            },
+            onCancel = { confirmingDelete = null }
+        )
+    }
+}
+
+@Composable
+private fun ProfileEditDialog(
+    profile: DivProfile,
+    onDismiss: () -> Unit,
+    onSave: (DivProfile) -> Unit,
+    onDelete: (() -> Unit)?,
+    onPickDate: () -> Unit
+) {
+    var nickname by remember { mutableStateOf(profile.nickname) }
+    var gender by remember { mutableStateOf(profile.gender) }
+    val birthday by remember { mutableStateOf(profile.birthday) }
+    val close = LocalOverlayClose.current
+    val d = LocalIsDark.current
+
+    // ★needFocus=true：否则 Popup(focusable=false) 里输入框拿不到键盘焦点，字打不进去
+    GlassOverlay(onDismiss = onDismiss, needFocus = true, maxWidthFraction = 0.92f, corner = 22) {
+        // ★不透底：内容背后铺一层近实心圆角底，避免弹窗里看到下一层内容
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(if (d) Color(0xFF1E293B) else Color(0xFFF8FAFF))
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp)
+        ) {
+            Text("用户档案", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(16.dp))
+
+            Text("昵称", fontSize = Type.LABEL, color = InkSecondary)
+            Spacer(Modifier.height(6.dp))
+            GlassTextField(nickname, { nickname = it }, "输入昵称", singleLine = true)
+            Spacer(Modifier.height(16.dp))
+
+            Text("性别", fontSize = Type.LABEL, color = InkSecondary)
+            Spacer(Modifier.height(6.dp))
+            GlassSegmented(
+                listOf("保密", "男", "女"),
+                when (gender) { "男" -> 1; "女" -> 2; else -> 0 },
+                { gender = listOf("保密", "男", "女")[it] }
+            )
+            Spacer(Modifier.height(16.dp))
+
+            Text("生辰（选填，仅作档案，不参与起卦）", fontSize = Type.LABEL, color = InkSecondary)
+            Spacer(Modifier.height(6.dp))
+            // 日期用原生 PickerField 风格：点一下开日期选择器，不再手打
+            Box(
+                modifier = Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.INPUT)
+                    .safeClickable(onClick = onPickDate).padding(horizontal = 12.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    if (birthday.isBlank()) "选择日期（选填）" else birthday,
+                    fontSize = Type.BODY, color = if (birthday.isBlank()) InkMuted else Ink
+                )
+            }
+            Spacer(Modifier.height(20.dp))
+
+            Box(Modifier.fillMaxWidth()) {
+                GlassButton("保存", onClick = {
+                    onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))
+                    close()
+                }, primary = true)
+            }
+            if (onDelete != null) {
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth()) { GlassButton("删除此用户", onClick = onDelete) }
+            }
+        }
+    }
+}
