@@ -242,7 +242,7 @@ private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettin
         EntryCard(Icons.Filled.AutoStories, "小六壬", "马前课 · 月日时三宫落位，一卦速断",
             if (LocalIsDark.current) Color(0xFF93C5FD) else Color(0xFF2563EB), onSmallLiuRen)
         Spacer(Modifier.height(16.dp))
-        EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 · 装卦排盘（开发中）",
+        EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 / 时间起卦 · 纳甲排盘",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.Settings, "设置", "用户档案 · 深浅色 · 更新日志",
@@ -577,8 +577,10 @@ private fun SettingsScreen(
         SettingsGroup(
             title = "关于", icon = Icons.Filled.HistoryEdu,
             trailing = {
-                Text("v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}",
-                    fontSize = 10.sp, color = InkMuted)
+                // ★版本号是「关于」小标题的一部分：与标题同字号(13sp)、加粗、留出间距、带 vc
+                Spacer(Modifier.width(8.dp))
+                Text("v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}（vc=${com.xixi.hiking.nativeapp.BuildConfig.VERSION_CODE}）",
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
         ) {
             SettingsItem(

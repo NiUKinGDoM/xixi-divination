@@ -55,10 +55,9 @@ fun LiuYaoScreen(onBack: () -> Unit) {
     var tosses by remember { mutableStateOf<List<CoinToss>>(emptyList()) }
     var result by remember { mutableStateOf<LiuYaoResult?>(null) }
 
-    // 当日干支（简化：用系统 ChineseCalendar 取日干支；六神按日干起）
+    // ★精确日干支（按公历日算 JDN，六神按日干起），不再写死甲子
     val today = remember { java.util.Calendar.getInstance() }
-    val dayStem = remember { "甲" }   // 后续可接精确干支；先用甲起六神，排盘结构正确
-    val dayBranch = remember { "子" }
+    val todayGanzhi = remember { LunarCalendar.todayGanzhi() }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -88,16 +87,18 @@ fun LiuYaoScreen(onBack: () -> Unit) {
                         val next = tosses + LiuYaoEngine.shake()
                         tosses = next
                         if (next.size == 6) {
-                            result = LiuYaoEngine.cast(next, dayStem, dayBranch,
-                                "${today.get(java.util.Calendar.MONTH) + 1}/${today.get(java.util.Calendar.DAY_OF_MONTH)}")
+                            result = LiuYaoEngine.cast(next, todayGanzhi.first, todayGanzhi.second,
+                                "${todayGanzhi.first}${todayGanzhi.second}日")
                         }
                     }
                 },
                 onReset = { tosses = emptyList(); result = null }
             )
         } else {
-            TimeCastSection(onCast = { l, m, d, h, text ->
-                result = LiuYaoEngine.castByTime(l, m, d, h, dayStem, dayBranch, text)
+            TimeCastSection(onCast = { y, m, d, h, text ->
+                // 时间起卦也按所选公历日取精确干支起六神
+                val gz = LunarCalendar.ganzhiOfDay(y, m, d)
+                result = LiuYaoEngine.castByTime(y, m, d, h, gz.first, gz.second, text)
             })
         }
 
@@ -255,10 +256,24 @@ private fun LiuYaoResultView(r: LiuYaoResult) {
                 Spacer(Modifier.weight(1f))
                 if (mark.isNotBlank()) Text(mark, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
+            // ★每爻逐条解读
+            Text(yaoAnalysis(y, idx), fontSize = Type.TINY, color = InkSecondary,
+                lineHeight = 16.sp, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
         }
-        Spacer(Modifier.height(12.dp))
-        Text("卦辞", fontSize = Type.CAPTION, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(4.dp))
-        Text(r.text, fontSize = Type.BODY, color = InkSecondary, lineHeight = 19.sp)
+        Spacer(Modifier.height(14.dp))
+
+        // ★整体分析（卦象 / 动爻 / 世应 / 变卦走向）
+        Text("整体分析", fontSize = Type.CAPTION, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(6.dp))
+        overallAnalysis(r).forEach { line ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                Text("· ", fontSize = Type.TINY, color = AccentIndigo)
+                Text(line, fontSize = Type.TINY, color = InkSecondary, lineHeight = 17.sp,
+                    modifier = Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("以上为传统象理提示，仅供娱乐参考，不构成决策依据。",
+            fontSize = 10.sp, color = InkMuted, lineHeight = 15.sp)
     }
 }

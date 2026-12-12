@@ -13,6 +13,7 @@ import com.xixi.hiking.nativeapp.divination.BaGua
 import com.xixi.hiking.nativeapp.divination.CoinToss
 import com.xixi.hiking.nativeapp.divination.LiuYaoEngine
 import com.xixi.hiking.nativeapp.divination.liuQin
+import com.xixi.hiking.nativeapp.divination.LunarCalendar
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -143,6 +144,15 @@ class DivinationTest {
         assertEquals("子孙", liuQin("金", "子"))
         assertEquals("父母", liuQin("金", "辰"))
         assertEquals("兄弟", liuQin("金", "申"))
+    }
+
+    @Test
+    fun ganzhi_knownJiaziDays() {
+        // 两个已知甲子日，差 18360=60×306，互证基准正确
+        assertEquals("甲" to "子", LunarCalendar.ganzhiOfDay(1949, 10, 1))
+        assertEquals("甲" to "子", LunarCalendar.ganzhiOfDay(2000, 1, 7))
+        // 次日应为乙丑
+        assertEquals("乙" to "丑", LunarCalendar.ganzhiOfDay(1949, 10, 2))
     }
 
     // ── UI 流程（拆页） ─────────────────────────────────────
