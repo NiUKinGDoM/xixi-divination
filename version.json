@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.0.5",
-  "version": "1.0.0.5",
-  "apk": "xixi-divination-1.0.0.5.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.0.5/xixi-divination-1.0.0.5.apk",
-  "notes": "【优化】\n- 换新图标：墨青底 + 白色兑卦，与待办 app 风格一致但底色区分\n- 适配安卓侧拉返回，首页双击确认退出\n- 修复农历生辰选完不保存的问题\n- 弹窗背后加真模糊，不再透出下层内容\n- 返回键改成玻璃图标按钮，符合设计语言\n- 设置页加「检测更新」：启动自动查、可手动查、应用内下载安装\n",
-  "published": "2026-12-13T05:16:18+08:00"
+  "tag": "v1.0.0.6",
+  "version": "1.0.0.6",
+  "apk": "xixi-divination-1.0.0.6.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.0.6/xixi-divination-1.0.0.6.apk",
+  "notes": "【修复】\n- 用户档案编辑弹窗的黑色边框、取消与保存按钮大小不一\n- 更新日志条目重复、分类混乱\n- 起卦结果页侧拉返回直接回首页的问题\n",
+  "published": "2026-12-13T05:27:34+08:00"
 }

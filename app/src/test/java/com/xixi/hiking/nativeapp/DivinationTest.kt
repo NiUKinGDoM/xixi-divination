@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.xixi.hiking.nativeapp.divination.DivinationApp
+import com.xixi.hiking.nativeapp.divination.DivChangelog
 import com.xixi.hiking.nativeapp.divination.LiuRenData
 import com.xixi.hiking.nativeapp.divination.LiuRenEngine
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
@@ -78,6 +79,13 @@ class DivinationTest {
         }
     }
 
+    @Test
+    fun changelog_hasNoDuplicateEntries() {
+        // 各版本条目不该重复（v1.0.0.5 曾把 v1.0.0.4 的内容整段抄进来）
+        val bodies = DivChangelog.map { it.second.trim() }
+        assertEquals("更新日志有重复条目", bodies.size, bodies.distinct().size)
+    }
+
     // ── UI 流程（拆页） ─────────────────────────────────────
     @Test
     fun ui_homeHasThreeEntries() {
@@ -130,6 +138,6 @@ class DivinationTest {
         composeRule.onNodeWithText("更新日志").performScrollTo().performClick()
         composeRule.waitForIdle()
         // 弹窗里有版本号
-        composeRule.onNodeWithText("v1.0.0.5", substring = true).fetchSemanticsNode()
+        composeRule.onNodeWithText("v1.0.0.6", substring = true).fetchSemanticsNode()
     }
 }

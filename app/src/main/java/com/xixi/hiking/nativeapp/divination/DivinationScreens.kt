@@ -118,16 +118,19 @@ fun DivinationApp(
     // 弹窗打开时禁用（GlassOverlay 自己有 BackHandler 关弹窗）
     val overlayCount = com.xixi.hiking.nativeapp.ui.OverlayOpen.count.intValue
     BackHandler(enabled = overlayCount == 0) {
-        if (page != DivPage.Home) {
-            page = DivPage.Home
-        } else {
-            val now = System.currentTimeMillis()
-            if (now - lastBackAt.longValue < 2000L) {
-                (ctx as? android.app.Activity)?.finish()
-            } else {
-                lastBackAt.longValue = now
-                com.xixi.hiking.nativeapp.ui.AppToast.show("再按一次退出", "info")
+        // 按页面栈逐级回退：结果页 → 起卦页 → 首页（其他页直接回首页）
+        when (page) {
+            is DivPage.Result -> page = DivPage.Cast
+            DivPage.Home -> {
+                val now = System.currentTimeMillis()
+                if (now - lastBackAt.longValue < 2000L) {
+                    (ctx as? android.app.Activity)?.finish()
+                } else {
+                    lastBackAt.longValue = now
+                    com.xixi.hiking.nativeapp.ui.AppToast.show("再按一次退出", "info")
+                }
             }
+            else -> page = DivPage.Home
         }
     }
 
@@ -541,7 +544,7 @@ private fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Filled.Person,
                     title = p.nickname.ifBlank { "（未命名）" },
-                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "农历生辰未填" else "农历生辰 ${formatLunarBirthday(p.birthday)}"}",
+                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "未填生日" else formatLunarBirthday(p.birthday)}",
                     titleSuffix = if (p.id == currentId) "当前" else null,
                     topGap = 8,
                     onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
@@ -622,17 +625,15 @@ private fun ProfileEditDialog(
     var birthday by remember { mutableStateOf(profile.birthday) }
     var showPicker by remember { mutableStateOf(false) }
     val close = LocalOverlayClose.current
-    val d = LocalIsDark.current
 
     // ★needFocus=true：否则 Popup(focusable=false) 里输入框拿不到键盘焦点，字打不进去
-    GlassOverlay(onDismiss = onDismiss, needFocus = true, maxWidthFraction = 0.92f, corner = 22) {
-        // ★不透底：内容背后铺一层近实心圆角底，避免弹窗里看到下一层内容
+    // ★bottomClose=false：照抄原生 RecordEditDialog，关掉系统底部关闭条，
+    //   自己在底部放「取消/保存」等宽按钮 —— 否则底色跟系统关闭条之间会出现黑框，且按钮大小不一。
+    //   背景透底由 MainActivity 的原生 blur 解决，不再自己铺底色。
+    GlassOverlay(onDismiss = onDismiss, needFocus = true, maxWidthFraction = 0.92f, corner = 22,
+        bottomClose = false) {
         Column(
-            modifier = Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(if (d) Color(0xFF1E293B) else Color(0xFFF8FAFF))
-                .verticalScroll(rememberScrollState())
-                .padding(18.dp)
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp)
         ) {
             Text("用户档案", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.height(16.dp))
@@ -665,11 +666,15 @@ private fun ProfileEditDialog(
             }
             Spacer(Modifier.height(20.dp))
 
-            Box(Modifier.fillMaxWidth()) {
-                GlassButton("保存", onClick = {
-                    onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))
-                    close()
-                }, primary = true)
+            // 取消 / 保存等宽（照抄原生 RecordEditDialog）
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.weight(1f)) { GlassButton("取消", close) }
+                Box(Modifier.weight(1f)) {
+                    GlassButton("保存", onClick = {
+                        onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))
+                        close()
+                    }, primary = true)
+                }
             }
             if (onDelete != null) {
                 Spacer(Modifier.height(10.dp))
