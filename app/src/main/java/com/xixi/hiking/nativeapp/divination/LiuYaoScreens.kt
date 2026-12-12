@@ -210,21 +210,9 @@ private fun zhishi(i: Int): String = listOf("子","丑","寅","卯","辰","巳",
 @Composable
 fun LiuYaoResultView(r: LiuYaoResult) {
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
-        Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f)) {
-                Text("本卦", fontSize = 13.sp, color = InkMuted)
-                Text(r.benName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
-            }
-            Icon(Icons.Filled.Refresh, null, tint = InkMuted, modifier = Modifier.size(20.dp))
-            Column(Modifier.weight(1f)) {
-                Text("变卦", fontSize = 13.sp, color = InkMuted)
-                Text(r.bianName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text("${r.benUpper}上 ${r.benLower}下 · ${r.palace}宫 · 世${r.shi}应${r.ying}",
-            fontSize = 13.sp, color = InkSecondary)
-        Spacer(Modifier.height(14.dp))
+        // 卦名/吉凶已在结果页顶部主卦卡展示，这里只留「六爻排盘」小标题
+        Text("六爻排盘", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(12.dp))
 
         // 六爻：从上爻(6)到初爻(1)展示
         for (idx in (5 downTo 0)) {
