@@ -114,16 +114,19 @@ private fun CoinTossSection(tosses: List<CoinToss>, onShake: () -> Unit, onReset
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("摇铜钱（自下而上六次）", fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(6.dp))
-        Text("三背老阳、三字老阴、两字一背少阳、两背一字少阴；老阴老阳为动爻。",
+        Text("初爻在最下、上爻在最上，从下往上摇满六爻。三背老阳、三字老阴、两字一背少阳、两背一字少阴；老阴老阳为动爻。",
             fontSize = Type.TINY, color = InkMuted, lineHeight = 17.sp)
         Spacer(Modifier.height(14.dp))
 
-        // 六爻格：从初爻到上爻
-        repeat(6) { i ->
+        // ★六爻格：屏幕自上而下 = 上爻→初爻（第6爻在最上、初爻在最下）。
+        //   引擎里 tosses[0]=初爻、tosses[5]=上爻，摇卦从第1爻(初爻)开始、自下而上依次填充，
+        //   与排盘结果页 `(5 downTo 0)` 的方向一致 —— 不能再把初爻画在最上面。
+        for (i in 5 downTo 0) {
             val t = tosses.getOrNull(i)
+            val posName = listOf("初", "二", "三", "四", "五", "上")[i]
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
                 .padding(vertical = 3.dp)) {
-                Text("${i + 1}", fontSize = 10.sp, color = InkMuted, modifier = Modifier.width(18.dp))
+                Text(posName, fontSize = 10.sp, color = InkMuted, modifier = Modifier.width(18.dp))
                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp))
                     .background(if (t?.yang == true) AccentIndigo.copy(alpha = 0.16f) else Color(0xFF94A3B8).copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center) {

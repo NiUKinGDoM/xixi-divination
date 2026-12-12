@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.0.9",
-  "version": "1.0.0.9",
-  "apk": "xixi-divination-1.0.0.9.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.0.9/xixi-divination-1.0.0.9.apk",
-  "notes": "【新增】\n- 六爻排盘新增逐爻解读与整体分析\n【修复】\n- 修复用户档案编辑弹窗「取消」按钮无效\n【优化】\n- 应用更名「XiXiの六壬阁」，更贴合东方术数\n- 六神改用精确日干支（按公历日算，时间起卦按所选日期）\n- 首页六爻入口说明更新\n- 「关于」旁版本号加粗放大并标注 vc\n",
-  "published": "2026-12-13T06:11:15+08:00"
+  "tag": "v1.0.0.10",
+  "version": "1.0.0.10",
+  "apk": "xixi-divination-1.0.0.10.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.0.10/xixi-divination-1.0.0.10.apk",
+  "notes": "【修复】\n- 六爻摇铜钱的爻位展示改为自下而上（初爻在下、上爻在上），与排盘一致\n",
+  "published": "2026-12-13T06:14:38+08:00"
 }
