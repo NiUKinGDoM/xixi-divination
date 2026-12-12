@@ -17,6 +17,16 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.0.8", "2026-12-13",
+            added = listOf(
+                "六爻排盘上线：摇铜钱与时间起卦两种起卦法",
+                "排盘含本卦/变卦、纳甲地支、六亲、六神、世应、动爻标记与卦辞"
+            ),
+            optimized = listOf(
+                "用户档案移到设置页最上面",
+                "当前版本号改到「关于」标题旁，不再单占一行",
+                "首页设置入口说明精简"
+            )),
         DivVersionNote("v1.0.0.7", "2026-12-13",
             added = listOf("设置页「关于」区显示当前版本号"),
             optimized = listOf(

@@ -165,7 +165,7 @@ fun DivinationApp(
                 onBack = { back(DivPage.Cast) },   // ★结果页返回键也退回起卦页（与侧拉一致）
                 onAgain = { go(DivPage.Cast) }
             )
-            DivPage.LiuYao -> LiuYaoPlaceholder(onBack = { back(DivPage.Home) })
+            DivPage.LiuYao -> LiuYaoScreen(onBack = { back(DivPage.Home) })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
@@ -245,7 +245,7 @@ private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettin
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 · 装卦排盘（开发中）",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
         Spacer(Modifier.height(16.dp))
-        EntryCard(Icons.Filled.Settings, "设置", "深浅色 · 用户档案 · 检测更新 · 更新日志",
+        EntryCard(Icons.Filled.Settings, "设置", "用户档案 · 深浅色 · 更新日志",
             if (LocalIsDark.current) Color(0xFF9CA3AF) else Color(0xFF64748B), onSettings)
         Spacer(Modifier.height(24.dp))
         Text("占卜为传统文化娱乐参考，不构成任何决策依据。",
@@ -520,32 +520,10 @@ private fun SettingsScreen(
     val darkOn = if (followSystem) dark else themeMode == "dark"
 
     PageScaffold {
-        PageHeader("设置", "外观与用户档案", onBack)
+        PageHeader("设置", "用户档案与外观", onBack)
         Spacer(Modifier.height(16.dp))
 
-        SettingsGroup(title = "外观", icon = Icons.Filled.Palette) {
-            SettingsItem(
-                icon = Icons.Filled.BrightnessAuto,
-                title = "跟随系统外观模式", desc = "跟随系统深浅色", topGap = 0,
-                trailing = {
-                    GlassSwitch(checked = followSystem, tag = "sw_follow") { on ->
-                        onThemeChange(if (on) "auto" else if (dark) "dark" else "light")
-                    }
-                }
-            )
-            SettingsItem(
-                icon = Icons.Filled.DarkMode,
-                title = "外观模式",
-                desc = if (followSystem) "跟随系统时由系统决定" else "手动切换深色 / 浅色",
-                topGap = 10,
-                trailing = {
-                    GlassSwitch(checked = darkOn, tag = "sw_dark", enabled = !followSystem) { d ->
-                        onThemeChange(if (d) "dark" else "light")
-                    }
-                }
-            )
-        }
-
+        // ★用户档案放最上面（用户要求：先管人，再管外观）
         SettingsGroup(title = "用户档案", icon = Icons.Filled.Person) {
             Text("小六壬按问事当时的时间起卦，与生辰无关；生辰仅作档案记录。",
                 fontSize = Type.TINY, color = InkMuted, lineHeight = 18.sp)
@@ -573,16 +551,39 @@ private fun SettingsScreen(
             }
         }
 
-        SettingsGroup(title = "关于", icon = Icons.Filled.HistoryEdu) {
+        SettingsGroup(title = "外观", icon = Icons.Filled.Palette) {
             SettingsItem(
-                icon = Icons.Filled.Info,
-                title = "当前版本",
-                desc = "v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}（vc=${com.xixi.hiking.nativeapp.BuildConfig.VERSION_CODE}）",
-                topGap = 0
+                icon = Icons.Filled.BrightnessAuto,
+                title = "跟随系统外观模式", desc = "跟随系统深浅色", topGap = 0,
+                trailing = {
+                    GlassSwitch(checked = followSystem, tag = "sw_follow") { on ->
+                        onThemeChange(if (on) "auto" else if (dark) "dark" else "light")
+                    }
+                }
             )
             SettingsItem(
+                icon = Icons.Filled.DarkMode,
+                title = "外观模式",
+                desc = if (followSystem) "跟随系统时由系统决定" else "手动切换深色 / 浅色",
+                topGap = 10,
+                trailing = {
+                    GlassSwitch(checked = darkOn, tag = "sw_dark", enabled = !followSystem) { d ->
+                        onThemeChange(if (d) "dark" else "light")
+                    }
+                }
+            )
+        }
+
+        SettingsGroup(
+            title = "关于", icon = Icons.Filled.HistoryEdu,
+            trailing = {
+                Text("v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}",
+                    fontSize = 10.sp, color = InkMuted)
+            }
+        ) {
+            SettingsItem(
                 icon = Icons.Filled.HistoryEdu,
-                title = "更新日志", desc = "查看各版本更新内容", topGap = 10,
+                title = "更新日志", desc = "查看各版本更新内容", topGap = 0,
                 onClick = { showChangelog = true }
             )
             SettingsItem(

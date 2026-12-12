@@ -8,6 +8,11 @@ import com.xixi.hiking.nativeapp.divination.DivinationApp
 import com.xixi.hiking.nativeapp.divination.DivChangelog
 import com.xixi.hiking.nativeapp.divination.LiuRenData
 import com.xixi.hiking.nativeapp.divination.LiuRenEngine
+import com.xixi.hiking.nativeapp.divination.Hexagrams
+import com.xixi.hiking.nativeapp.divination.BaGua
+import com.xixi.hiking.nativeapp.divination.CoinToss
+import com.xixi.hiking.nativeapp.divination.LiuYaoEngine
+import com.xixi.hiking.nativeapp.divination.liuQin
 import com.xixi.hiking.nativeapp.ui.theme.HikingTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -91,6 +96,53 @@ class DivinationTest {
         // 最新版本有内容（不要求每类都有）
         val latest = DivChangelog.versions.first()
         assertTrue(latest.added.isNotEmpty() || latest.fixed.isNotEmpty() || latest.optimized.isNotEmpty())
+    }
+
+    // ── 六爻算法 ───────────────────────────────────────────
+    @Test
+    fun liuyao_hasAll64Hexagrams() {
+        assertEquals("64卦不全", 64, Hexagrams.size())
+    }
+
+    @Test
+    fun liuyao_coinToss_yangYangRules() {
+        // 三背(heads=0)=老阳9动、三字(3)=老阴6动、少阳(2)=7静、少阴(1)=8静
+        assertTrue(CoinToss(0).yang); assertTrue(CoinToss(0).moving)
+        assertEquals(9, CoinToss(0).number)
+        assertTrue(!CoinToss(3).yang); assertTrue(CoinToss(3).moving)
+        assertEquals(6, CoinToss(3).number)
+        assertTrue(CoinToss(2).yang); assertTrue(!CoinToss(2).moving)
+        assertTrue(!CoinToss(1).yang); assertTrue(!CoinToss(1).moving)
+    }
+
+    @Test
+    fun liuyao_qianIntoAllYang_hasCorrectNaJia() {
+        // 乾为天：六爻地支 子寅辰午申戌，世6应3，全阳无动
+        val r = LiuYaoEngine.cast((0 until 6).map { CoinToss(0) }) // 全老阳
+        assertEquals("乾为天", r.benName)
+        assertEquals(listOf("子","寅","辰","午","申","戌"), r.yaos.map { it.branch })
+        assertEquals(6, r.shi); assertEquals(3, r.ying)
+        assertTrue(r.yaos[5].isShi); assertTrue(r.yaos[2].isYing)
+        // 乾宫金：初爻子水=我克者? 子水金生水→子孙(我生者)
+        assertEquals("子孙", r.yaos[0].liuQin)
+    }
+
+    @Test
+    fun liuyao_allMoving_becomesChanged() {
+        // 全老阳动 → 本卦乾为天，变卦坤为地
+        val r = LiuYaoEngine.cast((0 until 6).map { CoinToss(0) })
+        assertEquals("坤为地", r.bianName)
+        assertTrue(r.yaos.all { it.moving })
+    }
+
+    @Test
+    fun liuyao_liuQin_relationships() {
+        // 以金为"我"：巳火克金=官鬼，卯木=妻财(金克木)，子水=子孙(金生水)，辰土=父母(土生金)，申金=兄弟
+        assertEquals("官鬼", liuQin("金", "巳"))
+        assertEquals("妻财", liuQin("金", "卯"))
+        assertEquals("子孙", liuQin("金", "子"))
+        assertEquals("父母", liuQin("金", "辰"))
+        assertEquals("兄弟", liuQin("金", "申"))
     }
 
     // ── UI 流程（拆页） ─────────────────────────────────────
