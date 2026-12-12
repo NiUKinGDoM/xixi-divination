@@ -47,6 +47,7 @@ data class LiuYaoResult(
     val yaos: List<Yao>,             // 本卦六爻（含六亲六神世应，自上而下展示时 UI 反转）
     val bianYaos: List<Boolean>,     // 变卦阴阳（初→上）
     val text: String,                // 卦辞
+    val fortune: Fortune,            // 本卦吉凶（供结果页大字标识）
     val dayStem: String, val dayBranch: String,
     val lunarText: String
 )
@@ -105,7 +106,8 @@ object LiuYaoEngine {
             bianUpper = bUp, bianLower = bLow,
             palace = info.palace, shi = info.shi, ying = info.ying,
             yaos = yaos, bianYaos = bianLines.map { it == 1 },
-            text = info.text, dayStem = dayStem, dayBranch = dayBranch,
+            text = info.text, fortune = info.fortune,
+            dayStem = dayStem, dayBranch = dayBranch,
             lunarText = lunarText
         )
     }
