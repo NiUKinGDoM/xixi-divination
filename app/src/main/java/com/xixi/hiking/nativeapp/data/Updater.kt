@@ -42,7 +42,7 @@ object Updater {
      *     旧仓库里的 App 发布也一并清理了 —— 那边只放网页版。
      */
     private const val RELEASES_API =
-        "https://api.github.com/repos/NiUKinGDoM/xixi-hiking-note/releases?per_page=30"
+        "https://api.github.com/repos/NiUKinGDoM/xixi-divination/releases?per_page=30"
 
     // ★★2026-12-04 删掉 jsDelivr 三节点（VERSION_HOSTS）。
     //
@@ -86,7 +86,7 @@ object Updater {
      * 旧的三个标记保留：GitHub 上历史 release 的资产名还是中文/原生格式，
      * 删了那些版本就再也找不到了。
      */
-    private val NATIVE_MARKERS = listOf("tuxiaoji", "徒步小记", "原生", "native")
+    private val NATIVE_MARKERS = listOf("xixi-divination", "占卜屋")
 
     data class Release(
         val tag: String,
@@ -135,10 +135,7 @@ object Updater {
         //   离线时直接返回 Offline（中性状态），不发请求、不报"检查失败"。
         if (!Net.isOnline(ctx)) return Result.Offline
 
-        // ★★2026-12-04 两级链路（不再有 jsDelivr）：
-        // ① 先读官网 version.json —— CF Pages 国内直连、发版自动同步、实测稳定
-        jsonCheck()?.let { return it }
-        // ② 官网读不到 / 内容异常 → 退回 GitHub API（国内常不通，但作为最后兜底）
+        // ★占卜屋独立产品线：没有官网静态版本源，直接查本仓库 GitHub Releases。
         return query(RELEASES_API)
     }
 
@@ -298,7 +295,7 @@ object Updater {
      */
     fun openDownload(ctx: Context, url: String) {
         try {
-            val u = "https://xixi-hiking-site.pages.dev/download?src=app-fallback"
+            val u = "https://github.com/NiUKinGDoM/xixi-divination/releases/latest"
             ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             })

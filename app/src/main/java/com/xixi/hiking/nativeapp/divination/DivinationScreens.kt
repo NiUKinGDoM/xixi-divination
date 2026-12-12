@@ -1,5 +1,6 @@
 package com.xixi.hiking.nativeapp.divination
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -25,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Person
@@ -40,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -102,8 +105,32 @@ sealed class DivPage {
 
 /** 根：页面栈 + 转场动画。themeMode 由 MainActivity 持有，设置页可改。 */
 @Composable
-fun DivinationApp(themeMode: String, onThemeChange: (String) -> Unit) {
+fun DivinationApp(
+    themeMode: String,
+    onThemeChange: (String) -> Unit,
+    onCheckUpdate: () -> Unit = {}
+) {
     var page by remember { mutableStateOf<DivPage>(DivPage.Home) }
+    val ctx = LocalContext.current
+    val lastBackAt = remember { mutableLongStateOf(0L) }
+
+    // ★侧拉/系统返回键：非首页退回上一页；首页双击退出（照抄原生版逻辑）
+    // 弹窗打开时禁用（GlassOverlay 自己有 BackHandler 关弹窗）
+    val overlayCount = com.xixi.hiking.nativeapp.ui.OverlayOpen.count.intValue
+    BackHandler(enabled = overlayCount == 0) {
+        if (page != DivPage.Home) {
+            page = DivPage.Home
+        } else {
+            val now = System.currentTimeMillis()
+            if (now - lastBackAt.longValue < 2000L) {
+                (ctx as? android.app.Activity)?.finish()
+            } else {
+                lastBackAt.longValue = now
+                com.xixi.hiking.nativeapp.ui.AppToast.show("再按一次退出", "info")
+            }
+        }
+    }
+
     AnimatedContent(
         targetState = page,
         transitionSpec = {
@@ -130,6 +157,7 @@ fun DivinationApp(themeMode: String, onThemeChange: (String) -> Unit) {
             DivPage.LiuYao -> LiuYaoPlaceholder(onBack = { page = DivPage.Home })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
+                onCheckUpdate = onCheckUpdate,
                 onBack = { page = DivPage.Home }
             )
         }
@@ -140,9 +168,18 @@ fun DivinationApp(themeMode: String, onThemeChange: (String) -> Unit) {
 @Composable
 private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit) {
     Column {
-        Text("‹ 返回", fontSize = Type.BODY, color = AccentIndigo,
-            modifier = Modifier.safeClickable(onClick = onBack).padding(vertical = 4.dp))
-        Spacer(Modifier.height(8.dp))
+        // ★返回键：圆形玻璃按钮 + 实心箭头图标，符合 Liquid 设计语言
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(Radii.BUTTON.dp))
+                .liquidGlassChip(corner = Radii.BUTTON)
+                .safeClickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Filled.ArrowBack, "返回", tint = Ink, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(12.dp))
         Text(title, fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
         Text(subtitle, fontSize = Type.CAPTION, color = InkSecondary)
@@ -432,9 +469,12 @@ private fun PalaceChip(label: String, name: String, highlight: Boolean = false) 
 private fun LiuYaoPlaceholder(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 92.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("‹ 返回", fontSize = Type.BODY, color = AccentIndigo,
-            modifier = Modifier.safeClickable(onClick = onBack))
-        Spacer(Modifier.height(60.dp))
+        Box(
+            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(Radii.BUTTON.dp))
+                .liquidGlassChip(corner = Radii.BUTTON).safeClickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) { Icon(Icons.Filled.ArrowBack, "返回", tint = Ink, modifier = Modifier.size(18.dp)) }
+        Spacer(Modifier.height(56.dp))
         Icon(Icons.Filled.Casino, null, tint = InkMuted, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(16.dp))
         Text("六爻排盘 · 开发中", fontSize = Type.H2, fontWeight = FontWeight.Bold, color = Ink)
@@ -445,7 +485,10 @@ private fun LiuYaoPlaceholder(onBack: () -> Unit) {
 
 // ═══ 设置页：完全复用原生版 SettingsGroup / SettingsItem / GlassSwitch ═══
 @Composable
-private fun SettingsScreen(themeMode: String, onThemeChange: (String) -> Unit, onBack: () -> Unit) {
+private fun SettingsScreen(
+    themeMode: String, onThemeChange: (String) -> Unit,
+    onCheckUpdate: () -> Unit, onBack: () -> Unit
+) {
     val ctx = LocalContext.current
     val dark = LocalIsDark.current
     var profiles by remember { mutableStateOf(ProfileStore.load(ctx)) }
@@ -453,7 +496,6 @@ private fun SettingsScreen(themeMode: String, onThemeChange: (String) -> Unit, o
     var editing by remember { mutableStateOf<DivProfile?>(null) }
     var confirmingDelete by remember { mutableStateOf<DivProfile?>(null) }
     var showChangelog by remember { mutableStateOf(false) }
-    var showDatePicker by remember { mutableStateOf(false) }
 
     fun persist(list: List<DivProfile>) {
         profiles = list
@@ -524,6 +566,11 @@ private fun SettingsScreen(themeMode: String, onThemeChange: (String) -> Unit, o
                 title = "更新日志", desc = "查看各版本更新内容", topGap = 0,
                 onClick = { showChangelog = true }
             )
+            SettingsItem(
+                icon = Icons.Filled.Refresh,
+                title = "检测更新", desc = "检查新版本并在线更新", topGap = 10,
+                onClick = onCheckUpdate
+            )
         }
     }
 
@@ -540,21 +587,7 @@ private fun SettingsScreen(themeMode: String, onThemeChange: (String) -> Unit, o
             },
             onDelete = if (profiles.size > 1 && profiles.any { it.id == p.id }) {
                 { confirmingDelete = p; editing = null }
-            } else null,
-            onPickDate = { showDatePicker = true }
-        )
-    }
-
-    // 农历生日选择器（年/农历月/农历日，仅档案不参与起卦）
-    if (showDatePicker && editing != null) {
-        val cur = editing!!
-        LunarDatePicker(
-            initial = cur.birthday.ifBlank { "1990-01-01" },
-            onDismiss = { showDatePicker = false },
-            onConfirm = { date ->
-                editing = cur.copy(birthday = date)
-                showDatePicker = false
-            }
+            } else null
         )
     }
 
@@ -581,12 +614,13 @@ private fun ProfileEditDialog(
     profile: DivProfile,
     onDismiss: () -> Unit,
     onSave: (DivProfile) -> Unit,
-    onDelete: (() -> Unit)?,
-    onPickDate: () -> Unit
+    onDelete: (() -> Unit)?
 ) {
     var nickname by remember { mutableStateOf(profile.nickname) }
     var gender by remember { mutableStateOf(profile.gender) }
-    val birthday by remember { mutableStateOf(profile.birthday) }
+    // ★修 bug：birthday 必须是 var，选完农历日期要写回这里才能回显+保存
+    var birthday by remember { mutableStateOf(profile.birthday) }
+    var showPicker by remember { mutableStateOf(false) }
     val close = LocalOverlayClose.current
     val d = LocalIsDark.current
 
@@ -619,13 +653,13 @@ private fun ProfileEditDialog(
 
             Text("生辰（选填，仅作档案，不参与起卦）", fontSize = Type.LABEL, color = InkSecondary)
             Spacer(Modifier.height(6.dp))
-            // 日期用原生 PickerField 风格：点一下开日期选择器，不再手打
+            // 点一下开农历选择器；选完写回 birthday 状态，立即回显
             Box(
                 modifier = Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.INPUT)
-                    .safeClickable(onClick = onPickDate).padding(horizontal = 12.dp, vertical = 12.dp)
+                    .safeClickable(onClick = { showPicker = true }).padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
                 Text(
-                    if (birthday.isBlank()) "选择日期（选填）" else birthday,
+                    if (birthday.isBlank()) "选择农历日期（选填）" else formatLunarBirthday(birthday),
                     fontSize = Type.BODY, color = if (birthday.isBlank()) InkMuted else Ink
                 )
             }
@@ -642,5 +676,14 @@ private fun ProfileEditDialog(
                 Box(Modifier.fillMaxWidth()) { GlassButton("删除此用户", onClick = onDelete) }
             }
         }
+    }
+
+    // 农历选择器（嵌套弹窗）：选完写回 birthday 变量，关掉自己
+    if (showPicker) {
+        LunarDatePicker(
+            initial = birthday.ifBlank { "1990-01-01" },
+            onDismiss = { showPicker = false },
+            onConfirm = { date -> birthday = date; showPicker = false }
+        )
     }
 }

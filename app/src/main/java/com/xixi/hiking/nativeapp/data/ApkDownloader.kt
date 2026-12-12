@@ -317,7 +317,26 @@ object ApkDownloader {
             return "安装包签名无法校验"
         }
 
-        return if (sha.equals(IntegrityPin.CERT_SHA256, ignoreCase = true)) {
+        // ★占卜屋：不写死证书指纹（那是徒步 release 的），改为运行时读**本应用自己的签名**。
+        //   语义更硬： downloaded 包必须和当前装的这个 App 同签名，才允许安装。
+        val ownSha = try {
+            val ownInfo = if (Build.VERSION.SDK_INT >= 28) {
+                ctx.packageManager.getPackageInfo(ctx.packageName, flags)
+            } else {
+                @Suppress("DEPRECATION")
+                ctx.packageManager.getPackageInfo(ctx.packageName, flags)
+            }
+            val ownSig = if (Build.VERSION.SDK_INT >= 28) {
+                ownInfo.signingInfo?.apkContentsSigners?.firstOrNull()
+            } else {
+                @Suppress("DEPRECATION")
+                ownInfo.signatures?.firstOrNull()
+            }
+            ownSig?.let { MessageDigest.getInstance("SHA-256").digest(it.toByteArray())
+                .joinToString("") { b -> "%02x".format(b) } }
+        } catch (e: Throwable) { null }
+
+        return if (ownSha != null && sha.equals(ownSha, ignoreCase = true)) {
             null
         } else {
             // ★不引导"先卸载再装" —— 那正是一步步把人骗进坑的流程

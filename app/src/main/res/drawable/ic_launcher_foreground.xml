@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  占卜屋启动图标前景：兑卦（上爻断、中下爻连），白色手绘线条。
+  风格与待办 app 一致：靛蓝底 + 白线 + 圆角线帽，居中放在 adaptive 安全区。
+  viewport 108，图形 x≈32..76 / y≈34..74。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 上爻（阴）：断开两段，中间留缺口 -->
+    <path
+        android:pathData="M32,38 L49,38"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M59,38 L76,38"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <!-- 中爻（阳）：整条 -->
+    <path
+        android:pathData="M32,56 L76,56"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <!-- 下爻（阳）：整条 -->
+    <path
+        android:pathData="M32,74 L76,74"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+</vector>

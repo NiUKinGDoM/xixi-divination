@@ -119,6 +119,7 @@ class DivinationTest {
         composeRule.onNodeWithText("用户档案").fetchSemanticsNode()
         composeRule.onNodeWithText("添加用户").fetchSemanticsNode()
         composeRule.onNodeWithText("更新日志").fetchSemanticsNode()
+        composeRule.onNodeWithText("检测更新").fetchSemanticsNode()
     }
 
     @Test
@@ -129,6 +130,6 @@ class DivinationTest {
         composeRule.onNodeWithText("更新日志").performScrollTo().performClick()
         composeRule.waitForIdle()
         // 弹窗里有版本号
-        composeRule.onNodeWithText("v1.0.0.3", substring = true).fetchSemanticsNode()
+        composeRule.onNodeWithText("v1.0.0.5", substring = true).fetchSemanticsNode()
     }
 }

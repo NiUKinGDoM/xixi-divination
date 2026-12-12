@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 墨青底 #0F766E：与待办 app 的靛蓝 #4F46E5 区分 -->
+    <color name="ic_launcher_background">#0F766E</color>
+</resources>
