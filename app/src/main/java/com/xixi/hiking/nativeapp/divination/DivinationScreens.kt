@@ -222,7 +222,7 @@ private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettin
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("XiXiの占卜屋", fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
+                Text("XiXiの六壬阁", fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
                 Spacer(Modifier.height(4.dp))
                 Text("想测哪个，就点哪个", fontSize = Type.CAPTION, color = InkSecondary)
             }
@@ -687,7 +687,8 @@ private fun ProfileEditDialog(
 
             // 取消 / 保存等宽（照抄原生 RecordEditDialog）
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Box(Modifier.weight(1f)) { GlassButton("取消", close) }
+                // ★直接调 onDismiss，不走 LocalOverlayClose（后者在 Popup 重组后引用可能失效，导致点了没反应）
+                Box(Modifier.weight(1f)) { GlassButton("取消", onDismiss) }
                 Box(Modifier.weight(1f)) {
                     GlassButton("保存", onClick = {
                         onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))

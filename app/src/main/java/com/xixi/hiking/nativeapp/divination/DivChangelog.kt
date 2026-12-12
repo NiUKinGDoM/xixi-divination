@@ -1,7 +1,7 @@
 package com.xixi.hiking.nativeapp.divination
 
 /**
- * 「XiXiの占卜屋」更新日志 —— 独立产品线，从 v1.0.0.0 起算。
+ * 「XiXiの六壬阁」更新日志 —— 独立产品线，从 v1.0.0.0 起算。
  *
  * ★格式对齐待办 app：结构化数据（added / fixed / optimized 三个独立列表），
  *   渲染时按「新增 / 修复 / 优化」三类分组，同类条目组在一起。
@@ -20,10 +20,12 @@ object DivChangelog {
         DivVersionNote("v1.0.0.9", "2026-12-13",
             added = listOf("六爻排盘新增逐爻解读与整体分析"),
             optimized = listOf(
+                "应用更名「XiXiの六壬阁」，更贴合东方术数",
                 "六神改用精确日干支（按公历日算，时间起卦按所选日期）",
                 "首页六爻入口说明更新",
                 "「关于」旁版本号加粗放大并标注 vc"
-            )),
+            ),
+            fixed = listOf("修复用户档案编辑弹窗「取消」按钮无效")),
         DivVersionNote("v1.0.0.8", "2026-12-13",
             added = listOf(
                 "六爻排盘上线：摇铜钱与时间起卦两种起卦法",

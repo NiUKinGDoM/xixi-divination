@@ -1,4 +1,4 @@
-# XiXiの占卜屋
+# XiXiの六壬阁
 
 一款把小六壬装进手机里的离线占卜小工具。选好农历月日时（默认就是「现在」），一点起卦，翻牌看三宫落位与断语。附六爻模块入口，正在开发中。
 
@@ -115,7 +115,7 @@ app/src/main/java/com/xixi/hiking/nativeapp/
 
 > 代码包名沿用 `com.xixi.hiking.nativeapp`（与徒步小记同源、不动它），但 `applicationId` 是 `com.xixi.liuyao`，两者可在同一台手机上共存。
 
-`tools/`、`docs/` 里保留的脚本与文档来自徒步小记原生版，多数与占卜屋无关，仅供需要时参考。
+`tools/`、`docs/` 里保留的脚本与文档来自徒步小记原生版，多数与六壬阁无关，仅供需要时参考。
 
 ---
 

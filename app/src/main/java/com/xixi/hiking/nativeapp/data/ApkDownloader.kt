@@ -317,7 +317,7 @@ object ApkDownloader {
             return "安装包签名无法校验"
         }
 
-        // ★占卜屋：不写死证书指纹（那是徒步 release 的），改为运行时读**本应用自己的签名**。
+        // ★六壬阁：不写死证书指纹（那是徒步 release 的），改为运行时读**本应用自己的签名**。
         //   语义更硬： downloaded 包必须和当前装的这个 App 同签名，才允许安装。
         val ownSha = try {
             val ownInfo = if (Build.VERSION.SDK_INT >= 28) {

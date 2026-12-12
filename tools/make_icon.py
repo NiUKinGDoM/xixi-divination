@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-生成「XiXiの占卜屋」启动图标的 PNG 兜底（API < 26）。
+生成「XiXiの六壬阁」启动图标的 PNG 兜底（API < 26）。
 
 风格与待办 app 完全一致：靛蓝底 #4F46E5 + 白色兑卦手绘线条。
 API 26+ 走自适应矢量图标（res/mipmap-anydpi-v26 + drawable/ic_launcher_foreground.xml），

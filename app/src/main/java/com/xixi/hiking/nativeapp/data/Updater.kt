@@ -86,7 +86,7 @@ object Updater {
      * 旧的三个标记保留：GitHub 上历史 release 的资产名还是中文/原生格式，
      * 删了那些版本就再也找不到了。
      */
-    private val NATIVE_MARKERS = listOf("xixi-divination", "占卜屋")
+    private val NATIVE_MARKERS = listOf("xixi-divination", "六壬阁")
 
     data class Release(
         val tag: String,
@@ -135,7 +135,7 @@ object Updater {
         //   离线时直接返回 Offline（中性状态），不发请求、不报"检查失败"。
         if (!Net.isOnline(ctx)) return Result.Offline
 
-        // ★占卜屋独立产品线：没有官网静态版本源，直接查本仓库 GitHub Releases。
+        // ★六壬阁独立产品线：没有官网静态版本源，直接查本仓库 GitHub Releases。
         return query(RELEASES_API)
     }
 

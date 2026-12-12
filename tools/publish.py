@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-XiXiの占卜屋 · 一键发版（Windows 实测流程）
+XiXiの六壬阁 · 一键发版（Windows 实测流程）
 
 做完：读版本/日志 → git commit+push → 建 Release → 传 APK（裸二进制）
       → 下载验证（size+md5+PK 头）→ 更新 version.json → 复制 APK 到桌面
@@ -175,7 +175,7 @@ def main():
     rel = next((r for r in releases if r.get("tag_name") == tag), None)
     if rel is None:
         rel = api(t, "https://api.github.com/repos/%s/%s/releases" % (OWNER, REPO), "POST",
-                  json.dumps({"tag_name": tag, "name": tag + " · XiXiの占卜屋",
+                  json.dumps({"tag_name": tag, "name": tag + " · XiXiの六壬阁",
                               "body": notes + "\nMade by XiXi", "draft": False,
                               "prerelease": False}).encode("utf-8"))
         print("✓ Release 已创建")
@@ -219,7 +219,7 @@ def main():
     print("✓ 下载验证通过：size=%d md5=%s PK头正常" % (local_size, local_md5))
 
     # 5) 复制 APK 到桌面 + releases/
-    shutil.copy2(apk, os.path.join(DESKTOP, "XiXiの占卜屋-v%s.apk" % version))
+    shutil.copy2(apk, os.path.join(DESKTOP, "XiXiの六壬阁-v%s.apk" % version))
     rel_dir = os.path.join(ROOT, "releases")
     os.makedirs(rel_dir, exist_ok=True)
     shutil.copy2(apk, os.path.join(rel_dir, asset))

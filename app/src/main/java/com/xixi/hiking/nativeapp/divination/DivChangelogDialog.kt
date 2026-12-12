@@ -40,7 +40,7 @@ import com.xixi.hiking.nativeapp.ui.theme.InkSecondary
 import com.xixi.hiking.nativeapp.ui.theme.LocalIsDark
 
 /**
- * 占卜屋更新日志弹窗 —— 完整照抄待办 app 的 ChangelogDialog：
+ * 六壬阁更新日志弹窗 —— 完整照抄待办 app 的 ChangelogDialog：
  * 结构化数据按「新增 / 修复 / 优化」三类分组，同类条目组在一起；
  * 默认只展开最新一版，历史折叠点开看，底部关闭按钮。
  */
@@ -53,7 +53,7 @@ fun DivChangelogDialog(onDismiss: () -> Unit) {
             DialogTitle("更新日志", icon = Icons.Filled.HistoryEdu)
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("XiXiの占卜屋 · Android", color = InkMuted, fontSize = 11.sp)
+                Text("XiXiの六壬阁 · Android", color = InkMuted, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
                 Text("${DivChangelog.versions.size} 个版本", color = InkMuted, fontSize = 11.sp)
             }
