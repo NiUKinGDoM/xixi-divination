@@ -120,6 +120,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-push", action="store_true", help="不 push git")
     ap.add_argument("--dry-run", action="store_true", help="只看会做什么")
+    ap.add_argument("--replace", action="store_true", help="同版本号重发：删除旧资产重传并更新说明")
     args = ap.parse_args()
 
     vc, version = read_version()
@@ -181,11 +182,20 @@ def main():
         print("✓ Release 已创建")
     else:
         print("· Release 已存在，复用 id=%s" % rel["id"])
+        if args.replace:
+            # 同一版本号重发（内容有变）：同步 Release 说明
+            api(t, "https://api.github.com/repos/%s/%s/releases/%s" % (OWNER, REPO, rel["id"]), "PATCH",
+                json.dumps({"name": tag + " · XiXiの六壬阁", "body": notes + "\nMade by XiXi"}).encode("utf-8"))
+            print("✓ Release 说明已更新")
 
     # 3) 上传 APK（裸二进制）
     rid = rel["id"]
     assets = api(t, "https://api.github.com/repos/%s/%s/releases/%s/assets" % (OWNER, REPO, rid))
     existing = next((a for a in assets if a.get("name") == asset), None)
+    if existing and args.replace:
+        api(t, "https://api.github.com/repos/%s/%s/releases/assets/%s" % (OWNER, REPO, existing["id"]), "DELETE")
+        print("✓ 旧资产已删除，准备覆盖重传")
+        existing = None
     if existing:
         print("· 资产已存在，跳过上传")
         url = existing["browser_download_url"]

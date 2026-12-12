@@ -18,7 +18,9 @@ data class DivVersionNote(
 object DivChangelog {
     val versions = listOf(
         DivVersionNote("v1.0.0.10", "2026-12-13",
-            fixed = listOf("六爻摇铜钱的爻位展示改为自下而上（初爻在下、上爻在上），与排盘一致")),
+            added = listOf("六爻排盘结果改为独立结果页，与小六壬结果页同款骨架"),
+            fixed = listOf("六爻摇铜钱的爻位展示改为自下而上（初爻在下、上爻在上），与排盘一致"),
+            optimized = listOf("六爻排盘结果字号放大，逐爻与整体分析更易读")),
 
         DivVersionNote("v1.0.0.9", "2026-12-13",
             added = listOf("六爻排盘新增逐爻解读与整体分析"),

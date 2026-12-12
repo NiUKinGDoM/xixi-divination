@@ -50,10 +50,10 @@ import com.xixi.hiking.nativeapp.ui.theme.Type
 
 /** 六爻排盘页：摇铜钱 / 时间起卦两法，排本卦变卦 + 纳甲六亲六神世应 */
 @Composable
-fun LiuYaoScreen(onBack: () -> Unit) {
+fun LiuYaoScreen(onBack: () -> Unit, onResult: (LiuYaoResult) -> Unit) {
     var tab by remember { mutableStateOf(0) }   // 0=摇铜钱 1=时间起卦
     var tosses by remember { mutableStateOf<List<CoinToss>>(emptyList()) }
-    var result by remember { mutableStateOf<LiuYaoResult?>(null) }
+    // ★结果不再内嵌本页，而是跳独立结果页（与小六壬一致）
 
     // ★精确日干支（按公历日算 JDN，六神按日干起），不再写死甲子
     val today = remember { java.util.Calendar.getInstance() }
@@ -76,7 +76,7 @@ fun LiuYaoScreen(onBack: () -> Unit) {
         Text("纳甲筮法 · 本卦变卦与六亲六神", fontSize = Type.CAPTION, color = InkSecondary)
         Spacer(Modifier.height(18.dp))
 
-        GlassSegmented(listOf("摇铜钱", "时间起卦"), tab, { tab = it; result = null; tosses = emptyList() })
+        GlassSegmented(listOf("摇铜钱", "时间起卦"), tab, { tab = it; tosses = emptyList() })
         Spacer(Modifier.height(18.dp))
 
         if (tab == 0) {
@@ -87,24 +87,19 @@ fun LiuYaoScreen(onBack: () -> Unit) {
                         val next = tosses + LiuYaoEngine.shake()
                         tosses = next
                         if (next.size == 6) {
-                            result = LiuYaoEngine.cast(next, todayGanzhi.first, todayGanzhi.second,
-                                "${todayGanzhi.first}${todayGanzhi.second}日")
+                            onResult(LiuYaoEngine.cast(next, todayGanzhi.first, todayGanzhi.second,
+                                "${todayGanzhi.first}${todayGanzhi.second}日"))
                         }
                     }
                 },
-                onReset = { tosses = emptyList(); result = null }
+                onReset = { tosses = emptyList() }
             )
         } else {
             TimeCastSection(onCast = { y, m, d, h, text ->
                 // 时间起卦也按所选公历日取精确干支起六神
                 val gz = LunarCalendar.ganzhiOfDay(y, m, d)
-                result = LiuYaoEngine.castByTime(y, m, d, h, gz.first, gz.second, text)
+                onResult(LiuYaoEngine.castByTime(y, m, d, h, gz.first, gz.second, text))
             })
-        }
-
-        Spacer(Modifier.height(20.dp))
-        AnimatedVisibility(visible = result != null, enter = fadeIn()) {
-            result?.let { LiuYaoResultView(it) }
         }
     }
 }
@@ -213,28 +208,23 @@ private fun zhishi(i: Int): String = listOf("子","丑","寅","卯","辰","巳",
 
 /** 排盘结果：本卦 / 变卦六爻（自上而下），带六神、六亲、地支、世应、动爻 */
 @Composable
-private fun LiuYaoResultView(r: LiuYaoResult) {
+fun LiuYaoResultView(r: LiuYaoResult) {
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
-        Text("排盘结果", fontSize = Type.H3, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(4.dp))
-        Text("${r.method} · ${r.lunarText}", fontSize = Type.TINY, color = InkMuted)
-        Spacer(Modifier.height(12.dp))
-
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("本卦", fontSize = Type.CAPTION, color = InkMuted)
-                Text(r.benName, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                Text("本卦", fontSize = 13.sp, color = InkMuted)
+                Text(r.benName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
-            Icon(Icons.Filled.Refresh, null, tint = InkMuted, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Refresh, null, tint = InkMuted, modifier = Modifier.size(20.dp))
             Column(Modifier.weight(1f)) {
-                Text("变卦", fontSize = Type.CAPTION, color = InkMuted)
-                Text(r.bianName, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                Text("变卦", fontSize = 13.sp, color = InkMuted)
+                Text(r.bianName, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text("${r.benUpper}上 ${r.benLower}下 · ${r.palace}宫 · 世${r.shi}应${r.ying}",
-            fontSize = Type.TINY, color = InkSecondary)
-        Spacer(Modifier.height(12.dp))
+            fontSize = 13.sp, color = InkSecondary)
+        Spacer(Modifier.height(14.dp))
 
         // 六爻：从上爻(6)到初爻(1)展示
         for (idx in (5 downTo 0)) {
@@ -246,37 +236,37 @@ private fun LiuYaoResultView(r: LiuYaoResult) {
                 else -> ""
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
-                .padding(vertical = 2.dp)) {
-                Text("${idx + 1}", fontSize = 10.sp, color = InkMuted, modifier = Modifier.width(16.dp))
-                Text(y.liuShen, fontSize = 10.sp, color = InkMuted, modifier = Modifier.width(34.dp))
-                Text(y.liuQin, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.width(34.dp))
-                Text(y.branch, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.width(18.dp))
-                Text(if (y.yang) "⚊" else "⚋", fontSize = 17.sp,
-                    color = if (y.moving) Color(0xFFDC2626) else Ink, modifier = Modifier.width(22.dp))
-                Text("→", fontSize = 11.sp, color = InkMuted)
-                Text(if (bian) "⚊" else "⚋", fontSize = 15.sp, color = InkSecondary, modifier = Modifier.width(20.dp))
-                if (y.moving) Text("动", fontSize = 10.sp, color = Color(0xFFDC2626))
+                .padding(vertical = 4.dp)) {
+                Text("${idx + 1}", fontSize = 13.sp, color = InkMuted, modifier = Modifier.width(20.dp))
+                Text(y.liuShen, fontSize = 13.sp, color = InkMuted, modifier = Modifier.width(42.dp))
+                Text(y.liuQin, fontSize = 14.sp, color = InkSecondary, modifier = Modifier.width(44.dp))
+                Text(y.branch, fontSize = 14.sp, color = InkSecondary, modifier = Modifier.width(22.dp))
+                Text(if (y.yang) "⚊" else "⚋", fontSize = 22.sp,
+                    color = if (y.moving) Color(0xFFDC2626) else Ink, modifier = Modifier.width(26.dp))
+                Text("→", fontSize = 13.sp, color = InkMuted)
+                Text(if (bian) "⚊" else "⚋", fontSize = 19.sp, color = InkSecondary, modifier = Modifier.width(24.dp))
+                if (y.moving) Text("动", fontSize = 12.sp, color = Color(0xFFDC2626))
                 Spacer(Modifier.weight(1f))
-                if (mark.isNotBlank()) Text(mark, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                if (mark.isNotBlank()) Text(mark, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
-            // ★每爻逐条解读
-            Text(yaoAnalysis(y, idx), fontSize = Type.TINY, color = InkSecondary,
-                lineHeight = 16.sp, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
+            // ★每爻逐条解读（字号放大，独立成段便于阅读）
+            Text(yaoAnalysis(y, idx), fontSize = 14.sp, color = InkSecondary,
+                lineHeight = 21.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
         }
         Spacer(Modifier.height(14.dp))
 
         // ★整体分析（卦象 / 动爻 / 世应 / 变卦走向）
-        Text("整体分析", fontSize = Type.CAPTION, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(6.dp))
+        Text("整体分析", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(8.dp))
         overallAnalysis(r).forEach { line ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Text("· ", fontSize = Type.TINY, color = AccentIndigo)
-                Text(line, fontSize = Type.TINY, color = InkSecondary, lineHeight = 17.sp,
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Text("· ", fontSize = 14.sp, color = AccentIndigo)
+                Text(line, fontSize = 14.sp, color = InkSecondary, lineHeight = 21.sp,
                     modifier = Modifier.weight(1f))
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text("以上为传统象理提示，仅供娱乐参考，不构成决策依据。",
-            fontSize = 10.sp, color = InkMuted, lineHeight = 15.sp)
+            fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
     }
 }

@@ -100,6 +100,7 @@ sealed class DivPage {
     object Cast : DivPage()                       // 小六壬·起卦页
     data class Result(val r: LiuRenResult, val who: String) : DivPage()  // 小六壬·结果页
     object LiuYao : DivPage()
+    data class LiuYaoResultPage(val r: com.xixi.hiking.nativeapp.divination.LiuYaoResult) : DivPage()  // 六爻·结果页
     object Settings : DivPage()
 }
 
@@ -125,6 +126,7 @@ fun DivinationApp(
         // 按页面栈逐级回退：结果页 → 起卦页 → 首页（其他页直接回首页）
         when (page) {
             is DivPage.Result -> back(DivPage.Cast)
+            is DivPage.LiuYaoResultPage -> back(DivPage.LiuYao)   // 六爻结果 → 起卦页
             DivPage.Home -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackAt.longValue < 2000L) {
@@ -165,7 +167,13 @@ fun DivinationApp(
                 onBack = { back(DivPage.Cast) },   // ★结果页返回键也退回起卦页（与侧拉一致）
                 onAgain = { go(DivPage.Cast) }
             )
-            DivPage.LiuYao -> LiuYaoScreen(onBack = { back(DivPage.Home) })
+            DivPage.LiuYao -> LiuYaoScreen(
+                onBack = { back(DivPage.Home) },
+                onResult = { r -> go(DivPage.LiuYaoResultPage(r)) }
+            )
+            is DivPage.LiuYaoResultPage -> LiuYaoResultScreen(
+                r = target.r, onBack = { back(DivPage.LiuYao) }
+            )
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
@@ -344,6 +352,19 @@ private fun PickerRow(label: String, value: String, onPrev: () -> Unit, onNext: 
             .safeClickable(onClick = onNext), contentAlignment = Alignment.Center) {
             Text("＋", fontSize = 18.sp, color = Ink)
         }
+    }
+}
+
+// ═══ 六爻结果页：与小六壬结果页同骨架（PageScaffold + PageHeader）═══
+@Composable
+private fun LiuYaoResultScreen(
+    r: com.xixi.hiking.nativeapp.divination.LiuYaoResult,
+    onBack: () -> Unit
+) {
+    PageScaffold {
+        PageHeader("排盘结果", "${r.method} · ${r.lunarText} · ${r.benName}之${r.bianName}", onBack)
+        Spacer(Modifier.height(18.dp))
+        LiuYaoResultView(r)
     }
 }
 
@@ -579,7 +600,7 @@ private fun SettingsScreen(
             trailing = {
                 // ★版本号是「关于」小标题的一部分：与标题同字号(13sp)、加粗、留出间距、带 vc
                 Spacer(Modifier.width(8.dp))
-                Text("v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}（vc=${com.xixi.hiking.nativeapp.BuildConfig.VERSION_CODE}）",
+                Text("v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}（vc ${com.xixi.hiking.nativeapp.BuildConfig.VERSION_CODE}）",
                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
             }
         ) {
