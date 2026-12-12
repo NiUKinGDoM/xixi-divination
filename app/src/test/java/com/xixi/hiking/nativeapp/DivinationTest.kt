@@ -147,6 +147,14 @@ class DivinationTest {
     }
 
     @Test
+    fun liuyao_hexFortune_labels() {
+        assertEquals(com.xixi.hiking.nativeapp.divination.Fortune.GOOD,
+            com.xixi.hiking.nativeapp.divination.Hexagrams.info("乾", "乾").fortune)
+        assertEquals(com.xixi.hiking.nativeapp.divination.Fortune.BAD,
+            com.xixi.hiking.nativeapp.divination.Hexagrams.info("坤", "乾").fortune)
+    }
+
+    @Test
     fun ganzhi_knownJiaziDays() {
         // 两个已知甲子日，差 18360=60×306，互证基准正确
         assertEquals("甲" to "子", LunarCalendar.ganzhiOfDay(1949, 10, 1))
