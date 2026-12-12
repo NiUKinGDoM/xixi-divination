@@ -204,7 +204,7 @@ def main():
     print("✓ 下载验证通过：size=%d md5=%s PK头正常" % (local_size, local_md5))
 
     # 5) 复制 APK 到桌面 + releases/
-    shutil.copy2(apk, os.path.join(DESKTOP, "XiXiの占卜屋-%s.apk" % version))
+    shutil.copy2(apk, os.path.join(DESKTOP, "XiXiの占卜屋-v%s.apk" % version))
     rel_dir = os.path.join(ROOT, "releases")
     os.makedirs(rel_dir, exist_ok=True)
     shutil.copy2(apk, os.path.join(rel_dir, asset))
