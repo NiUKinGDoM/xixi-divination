@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.HistoryEdu
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,7 +60,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xixi.hiking.nativeapp.ui.GlassButton
 import com.xixi.hiking.nativeapp.ui.GlassConfirm
-import com.xixi.hiking.nativeapp.ui.settings.ChangelogDialog
 import com.xixi.hiking.nativeapp.ui.settings.SettingsGroup
 import com.xixi.hiking.nativeapp.ui.settings.SettingsItem
 import com.xixi.hiking.nativeapp.ui.settings.GlassSwitch
@@ -111,6 +111,10 @@ fun DivinationApp(
     onCheckUpdate: () -> Unit = {}
 ) {
     var page by remember { mutableStateOf<DivPage>(DivPage.Home) }
+    // ★页面转场方向：前进=true（新页从右进），返回=false（新页从左进）——否则侧拉返回像反的
+    var forward by remember { mutableStateOf(true) }
+    fun go(next: DivPage) { forward = true; page = next }
+    fun back(next: DivPage) { forward = false; page = next }
     val ctx = LocalContext.current
     val lastBackAt = remember { mutableLongStateOf(0L) }
 
@@ -120,7 +124,7 @@ fun DivinationApp(
     BackHandler(enabled = overlayCount == 0) {
         // 按页面栈逐级回退：结果页 → 起卦页 → 首页（其他页直接回首页）
         when (page) {
-            is DivPage.Result -> page = DivPage.Cast
+            is DivPage.Result -> back(DivPage.Cast)
             DivPage.Home -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackAt.longValue < 2000L) {
@@ -130,38 +134,42 @@ fun DivinationApp(
                     com.xixi.hiking.nativeapp.ui.AppToast.show("再按一次退出", "info")
                 }
             }
-            else -> page = DivPage.Home
+            else -> back(DivPage.Home)
         }
     }
 
     AnimatedContent(
         targetState = page,
         transitionSpec = {
-            (slideInHorizontally { w -> (w * 0.14f).toInt() } + fadeIn(tween(240))) togetherWith
-                (slideOutHorizontally { w -> -(w * 0.10f).toInt() } + fadeOut(tween(180)))
+            // ★按导航方向决定滑动：前进=新页从右进、旧页往左出；返回=新页从左进、旧页往右出
+            val enter = if (forward) slideInHorizontally { w -> (w * 0.14f).toInt() }
+                        else slideInHorizontally { w -> -(w * 0.14f).toInt() }
+            val exit = if (forward) slideOutHorizontally { w -> -(w * 0.10f).toInt() }
+                       else slideOutHorizontally { w -> (w * 0.10f).toInt() }
+            (enter + fadeIn(tween(240))) togetherWith (exit + fadeOut(tween(180)))
         },
         label = "divPage"
     ) { target ->
         when (target) {
             DivPage.Home -> HomeScreen(
-                onSmallLiuRen = { page = DivPage.Cast },
-                onLiuYao = { page = DivPage.LiuYao },
-                onSettings = { page = DivPage.Settings }
+                onSmallLiuRen = { go(DivPage.Cast) },
+                onLiuYao = { go(DivPage.LiuYao) },
+                onSettings = { go(DivPage.Settings) }
             )
             DivPage.Cast -> CastScreen(
-                onBack = { page = DivPage.Home },
-                onResult = { r, who -> page = DivPage.Result(r, who) }
+                onBack = { back(DivPage.Home) },
+                onResult = { r, who -> go(DivPage.Result(r, who)) }
             )
             is DivPage.Result -> ResultScreen(
                 r = target.r, who = target.who,
-                onBack = { page = DivPage.Home },
-                onAgain = { page = DivPage.Cast }
+                onBack = { back(DivPage.Cast) },   // ★结果页返回键也退回起卦页（与侧拉一致）
+                onAgain = { go(DivPage.Cast) }
             )
-            DivPage.LiuYao -> LiuYaoPlaceholder(onBack = { page = DivPage.Home })
+            DivPage.LiuYao -> LiuYaoPlaceholder(onBack = { back(DivPage.Home) })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
-                onBack = { page = DivPage.Home }
+                onBack = { back(DivPage.Home) }
             )
         }
     }
@@ -237,7 +245,7 @@ private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettin
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 · 装卦排盘（开发中）",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
         Spacer(Modifier.height(16.dp))
-        EntryCard(Icons.Filled.Settings, "设置", "深浅色 · 用户档案",
+        EntryCard(Icons.Filled.Settings, "设置", "深浅色 · 用户档案 · 检测更新 · 更新日志",
             if (LocalIsDark.current) Color(0xFF9CA3AF) else Color(0xFF64748B), onSettings)
         Spacer(Modifier.height(24.dp))
         Text("占卜为传统文化娱乐参考，不构成任何决策依据。",
@@ -472,8 +480,10 @@ private fun PalaceChip(label: String, name: String, highlight: Boolean = false) 
 private fun LiuYaoPlaceholder(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 92.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
+        // ★返回键左对齐（与其他页一致），不跟着下面的内容一起居中
         Box(
-            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(Radii.BUTTON.dp))
+            modifier = Modifier.align(Alignment.Start).size(36.dp)
+                .clip(RoundedCornerShape(Radii.BUTTON.dp))
                 .liquidGlassChip(corner = Radii.BUTTON).safeClickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) { Icon(Icons.Filled.ArrowBack, "返回", tint = Ink, modifier = Modifier.size(18.dp)) }
@@ -565,8 +575,14 @@ private fun SettingsScreen(
 
         SettingsGroup(title = "关于", icon = Icons.Filled.HistoryEdu) {
             SettingsItem(
+                icon = Icons.Filled.Info,
+                title = "当前版本",
+                desc = "v${com.xixi.hiking.nativeapp.BuildConfig.VERSION_NAME}（vc=${com.xixi.hiking.nativeapp.BuildConfig.VERSION_CODE}）",
+                topGap = 0
+            )
+            SettingsItem(
                 icon = Icons.Filled.HistoryEdu,
-                title = "更新日志", desc = "查看各版本更新内容", topGap = 0,
+                title = "更新日志", desc = "查看各版本更新内容", topGap = 10,
                 onClick = { showChangelog = true }
             )
             SettingsItem(
@@ -577,7 +593,7 @@ private fun SettingsScreen(
         }
     }
 
-    if (showChangelog) ChangelogDialog(entries = DivChangelog, onDismiss = { showChangelog = false })
+    if (showChangelog) DivChangelogDialog(onDismiss = { showChangelog = false })
 
     editing?.let { p ->
         ProfileEditDialog(

@@ -80,10 +80,17 @@ class DivinationTest {
     }
 
     @Test
-    fun changelog_hasNoDuplicateEntries() {
-        // 各版本条目不该重复（v1.0.0.5 曾把 v1.0.0.4 的内容整段抄进来）
-        val bodies = DivChangelog.map { it.second.trim() }
-        assertEquals("更新日志有重复条目", bodies.size, bodies.distinct().size)
+    fun changelog_isStructuredAndNoDuplicate() {
+        // 结构化：版本号唯一；每版内同类条目不重复
+        val versions = DivChangelog.versions.map { it.version }
+        assertEquals("版本号重复", versions.size, versions.distinct().size)
+        DivChangelog.versions.forEach { v ->
+            val items = v.added + v.fixed + v.optimized
+            assertEquals("${v.version} 有重复条目", items.size, items.distinct().size)
+        }
+        // 最新版本有内容（不要求每类都有）
+        val latest = DivChangelog.versions.first()
+        assertTrue(latest.added.isNotEmpty() || latest.fixed.isNotEmpty() || latest.optimized.isNotEmpty())
     }
 
     // ── UI 流程（拆页） ─────────────────────────────────────
@@ -137,7 +144,7 @@ class DivinationTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("更新日志").performScrollTo().performClick()
         composeRule.waitForIdle()
-        // 弹窗里有版本号
-        composeRule.onNodeWithText("v1.0.0.6", substring = true).fetchSemanticsNode()
+        // 弹窗里有「最新」徽章（设置页也有版本号，用弹窗独有的文案区分）
+        composeRule.onNodeWithText("最新").fetchSemanticsNode()
     }
 }

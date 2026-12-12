@@ -79,18 +79,33 @@ def read_version():
 
 
 def read_notes(version: str) -> str:
-    """从 DivChangelog.kt 取该版本条目（原文，含【优化】和 - 列表）"""
+    """从 DivChangelog.kt 取该版本条目（结构化数据，按新增/修复/优化分组）。
+
+    条目形如：
+        DivVersionNote("v1.0.0.6", "2026-12-13",
+            fixed = listOf("xxx", "yyy"),
+            optimized = listOf("zzz")),
+    """
     src = open(os.path.join(ROOT, "app", "src", "main", "java", "com", "xixi",
                             "hiking", "nativeapp", "divination", "DivChangelog.kt"),
                encoding="utf-8").read()
-    # 条目形如： "v1.0.0.5" to "【优化】\n" + "- xxx\n" + ...
-    m = re.search(r'"v' + re.escape(version) + r'"\s+to\s+(.*?)(?=\n\s*"v\d|\n\))', src, re.S)
+    m = re.search(r'DivVersionNote\("v' + re.escape(version) + r'".*?(?=\n\s*DivVersionNote\(|\n\s*\)\n?$)', src, re.S)
     if not m:
         raise RuntimeError("DivChangelog.kt 里找不到 v" + version + " 条目")
-    block = m.group(1)
-    parts = re.findall(r'"((?:[^"\\]|\\.)*)"', block)
-    text = "".join(parts)
-    return text.encode().decode("unicode_escape").encode("latin1").decode("utf-8")
+    block = m.group(0)
+    out = []
+    for key, label in (("added", "【新增】"), ("fixed", "【修复】"), ("optimized", "【优化】")):
+        fm = re.search(key + r'\s*=\s*listOf\((.*?)\)', block, re.S)
+        if not fm:
+            continue
+        items = re.findall(r'"((?:[^"\\]|\\.)*)"', fm.group(1))
+        if not items:
+            continue
+        out.append(label)
+        out += ["- " + s for s in items]
+    if not out:
+        raise RuntimeError("v" + version + " 条目没有内容")
+    return "\n".join(out) + "\n"
 
 
 def md5(path: str) -> str:
