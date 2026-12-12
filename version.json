@@ -4,5 +4,5 @@
   "apk": "xixi-divination-1.0.0.7.apk",
   "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.0.7/xixi-divination-1.0.0.7.apk",
   "notes": "【新增】\n- 设置页「关于」区显示当前版本号\n【优化】\n- 更新日志改成与待办 app 同款：按新增/修复/优化三类分组，同类条目组在一起\n- 页面转场动画按前进/返回区分方向，侧拉返回不再像反的\n- 六爻页返回键位置左对齐，与其他页一致\n- 首页设置入口说明补全\n",
-  "published": "2026-12-13T05:37:46+08:00"
+  "published": "2026-12-13T05:40:20+08:00"
 }
