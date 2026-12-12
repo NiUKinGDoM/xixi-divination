@@ -126,6 +126,19 @@ def main():
 
     t = token()
 
+    # 0) 先写 version.json（url 按固定规则拼，不必等 Release 返回）——★必须在 commit 前，
+    #    否则 version.json 的改动落在 commit 之后，远程永远是上一版。
+    expected_url = ("https://github.com/%s/%s/releases/download/%s/%s"
+                    % (OWNER, REPO, tag, asset))
+    vj = {
+        "tag": tag, "version": version, "apk": asset, "url": expected_url,
+        "notes": notes,
+        "published": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds")
+    }
+    with open(os.path.join(ROOT, "version.json"), "w", encoding="utf-8") as f:
+        json.dump(vj, f, ensure_ascii=False, indent=2)
+    print("✓ version.json 已更新（%s）" % tag)
+
     # 1) commit + push
     subprocess.run(["git", "add", "-A"], cwd=ROOT, check=True)
     committed = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode != 0
@@ -190,16 +203,7 @@ def main():
             len(data), local_size, hashlib.md5(data).hexdigest(), local_md5, data[:4]))
     print("✓ 下载验证通过：size=%d md5=%s PK头正常" % (local_size, local_md5))
 
-    # 5) 更新 version.json
-    vj = {
-        "tag": tag, "version": version, "apk": asset, "url": url,
-        "notes": notes, "published": __import__("datetime").datetime.now().astimezone().isoformat(timespec="seconds")
-    }
-    with open(os.path.join(ROOT, "version.json"), "w", encoding="utf-8") as f:
-        json.dump(vj, f, ensure_ascii=False, indent=2)
-    print("✓ version.json 已更新")
-
-    # 6) 复制 APK 到桌面 + releases/
+    # 5) 复制 APK 到桌面 + releases/
     shutil.copy2(apk, os.path.join(DESKTOP, "XiXiの占卜屋-%s.apk" % version))
     rel_dir = os.path.join(ROOT, "releases")
     os.makedirs(rel_dir, exist_ok=True)
