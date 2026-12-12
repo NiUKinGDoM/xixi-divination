@@ -4,8 +4,8 @@
 
 | 文件 | 行数 | 主要声明 |
 |---|---|---|
-| `MainActivity.kt` | 1500 | `androidx`、`AppRoot`、`PlaceholderScreen`、`sampleRecords`、`samplePlans` |
-| `data/ApkDownloader.kt` | 363 |  |
+| `MainActivity.kt` | 217 | `AppRoot`、`androidx` |
+| `data/ApkDownloader.kt` | 382 |  |
 | `data/BackupExport.kt` | 261 |  |
 | `data/BackupParser.kt` | 384 | `parseWebDav`、`readDavConfig`、`normalizeDavUrl`、`decPwd` |
 | `data/ContextExt.kt` | 21 | `Context` |
@@ -20,24 +20,35 @@
 | `data/Milestones.kt` | 236 | `itemsOf`、`normalizePeakName`、`normWeather`、`parseRecordDate`、`milestoneStats`、`milestoneProgress`、`milestoneDone`、`milestoneProgressText` |
 | `data/MtnMerge.kt` | 115 |  |
 | `data/Net.kt` | 38 |  |
-| `data/Notifier.kt` | 174 |  |
+| `data/Notifier.kt` | 282 | `NotificationPermissionGate` |
 | `data/Photo.kt` | 159 |  |
 | `data/PhotoMaintenance.kt` | 90 |  |
-| `data/PlanAlarm.kt` | 196 |  |
+| `data/PlanAlarm.kt` | 206 |  |
 | `data/Prefs.kt` | 81 |  |
 | `data/Premium.kt` | 192 |  |
 | `data/RelativeTime.kt` | 32 |  |
 | `data/SecretBox.kt` | 101 |  |
 | `data/Trace.kt` | 77 |  |
-| `data/Updater.kt` | 310 |  |
+| `data/Updater.kt` | 307 |  |
 | `data/WebDavClient.kt` | 509 |  |
+| `divination/DivChangelog.kt` | 101 |  |
+| `divination/DivChangelogDialog.kt` | 125 | `DivChangelogDialog`、`GroupLabel`、`Line` |
+| `divination/DivinationScreens.kt` | 736 | `formatLunarBirthday`、`DivinationApp`、`PageHeader`、`PageScaffold`、`SectionTitle`、`HomeScreen`、`EntryCard`、`CastScreen` … |
+| `divination/LiuRenEngine.kt` | 170 |  |
+| `divination/LiuYaoAnalysis.kt` | 76 | `yaoAnalysis`、`overallAnalysis` |
+| `divination/LiuYaoData.kt` | 177 | `liuQin`、`liuShen` |
+| `divination/LiuYaoEngine.kt` | 150 |  |
+| `divination/LiuYaoScreens.kt` | 273 | `LiuYaoScreen`、`CoinTossSection`、`TimeCastSection`、`NumField`、`zhishi`、`LiuYaoResultView` |
+| `divination/LunarCalendar.kt` | 66 |  |
+| `divination/LunarDatePicker.kt` | 121 | `LunarDatePicker`、`StepRow`、`ArrowBtn` |
+| `divination/ProfileStore.kt` | 72 |  |
 | `ui/AppChrome.kt` | 1091 | `pillScale`、`TabsItems`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps` … |
 | `ui/AppLocale.kt` | 30 | `appLocale` |
 | `ui/Aurora.kt` | 205 | `AuroraLayer`、`Spot`、`seg`、`smooth` |
 | `ui/Confetti.kt` | 115 | `ConfettiOverlay` |
 | `ui/Glass.kt` | 112 | `glassPanel` |
 | `ui/GlassOverlay.kt` | 778 | `GlassOverlay`、`GlassOverlayImpl`、`OverlayBody` |
-| `ui/GlassPickers.kt` | 510 | `GlassDateTimePicker`、`StepArrow`、`Stepper`、`MoodWeatherPicker`、`PickerField`、`parseToCalendar`、`emojiOf` |
+| `ui/GlassPickers.kt` | 548 | `GlassDateTimePicker`、`StepArrow`、`RepeatButton`、`Stepper`、`MoodWeatherPicker`、`PickerField`、`parseToCalendar`、`emojiOf` |
 | `ui/GlassWidgets.kt` | 400 | `GlassTextField`、`GlassButton`、`GlassConfirm`、`GlassSegmented`、`FieldLabel`、`DialogTitle`、`DialogMessage`、`DialogCloseBar` |
 | `ui/GlobalSearchBar.kt` | 119 | `GlobalSearchBar` |
 | `ui/LegalConsent.kt` | 293 | `LegalConsentScreen`、`LegalLinkLine`、`buildCheckText`、`buildStateTitle` |
@@ -64,18 +75,18 @@
 | `ui/records/RecordListScreen.kt` | 950 | `RecordListScreen`、`RecordRow`、`RoundIconButton`、`RecordsGuideCard`、`SmallPill`、`PagerButton`、`SortHeader` |
 | `ui/settings/AboutDialogs.kt` | 942 | `Clause`、`LegalClauseCard`、`DocDialog`、`PrivacyPolicyDialog`、`DisclaimerDialog`、`ChangelogDialog`、`VersionBlock`、`parseChangelogBody` … |
 | `ui/settings/CloudBackupsDialog.kt` | 287 | `CloudBackupsDialog` |
-| `ui/settings/FullChangelog.kt` | 808 |  |
+| `ui/settings/FullChangelog.kt` | 820 |  |
 | `ui/settings/LocalBackupsDialog.kt` | 317 | `LocalBackupsDialog`、`agoText` |
 | `ui/settings/PhotoUsageDialog.kt` | 311 | `PhotoUsageDialog`、`sizeParts` |
-| `ui/settings/PremiumDialog.kt` | 141 | `PremiumDialog` |
+| `ui/settings/PremiumDialog.kt` | 155 | `PremiumDialog` |
 | `ui/settings/RevokedDialog.kt` | 35 | `RevokedDialog` |
 | `ui/settings/SettingsComponents.kt` | 412 | `indigoColor`、`SettingsGroup`、`SettingsItem`、`GlassSwitch`、`GridGlassButton` |
 | `ui/settings/SettingsScreen.kt` | 811 | `SettingsScreen` |
-| `ui/settings/SettingsSections.kt` | 908 | `AppearanceSection`、`AboutSection`、`MiscSection`、`DataSection` |
+| `ui/settings/SettingsSections.kt` | 897 | `AppearanceSection`、`AboutSection`、`MiscSection`、`DataSection` |
 | `ui/settings/SettingsWidgets.kt` | 492 | `openUrl`、`AboutLink`、`ExportOpt`、`ioScope`、`InfoTile`、`StatInline`、`SettingRow`、`androidxClip` … |
 | `ui/settings/SyncConfigDialog.kt` | 191 | `SyncConfigDialog`、`ReadOnlyRow` |
 | `ui/share/ShareCardDialog.kt` | 548 | `ShareCardDialog`、`CardMetric`、`renderCardToFile`、`renderCardBitmap`、`probeFont`、`drawShareRow`、`moodText`、`weatherText` … |
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 73 个文件、26133 行**
+**合计 84 个文件、27104 行**
