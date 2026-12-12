@@ -85,6 +85,34 @@ data class HexInfo(
     val shi: Int,
     val ying: Int,
     val text: String
+) {
+    /** 卦象吉凶（传统卦义通行判断，供结果页大字标识；仅提示，不作绝对断语） */
+    val fortune: Fortune get() = HEX_FORTUNE[name] ?: Fortune.NEUTRAL
+}
+
+/** 64 卦吉凶：吉 / 凶 / 平（按《周易》卦义与《京房易传》通行的卦德判断） */
+val HEX_FORTUNE: Map<String, Fortune> = mapOf(
+    // ── 吉 ──
+    "乾为天" to Fortune.GOOD, "地天泰" to Fortune.GOOD, "火天大有" to Fortune.GOOD,
+    "地山谦" to Fortune.GOOD, "雷地豫" to Fortune.GOOD, "泽雷随" to Fortune.GOOD,
+    "地泽临" to Fortune.GOOD, "山火贲" to Fortune.GOOD, "地雷复" to Fortune.GOOD,
+    "天雷无妄" to Fortune.GOOD, "山天大畜" to Fortune.GOOD, "泽山咸" to Fortune.GOOD,
+    "雷风恒" to Fortune.GOOD, "天山遁" to Fortune.GOOD, "雷天大壮" to Fortune.GOOD,
+    "火地晋" to Fortune.GOOD, "风火家人" to Fortune.GOOD, "雷水解" to Fortune.GOOD,
+    "风雷益" to Fortune.GOOD, "泽天夬" to Fortune.GOOD, "泽地萃" to Fortune.GOOD,
+    "地风升" to Fortune.GOOD, "泽火革" to Fortune.GOOD, "火风鼎" to Fortune.GOOD,
+    "震为雷" to Fortune.GOOD, "艮为山" to Fortune.GOOD, "风山渐" to Fortune.GOOD,
+    "雷火丰" to Fortune.GOOD, "巽为风" to Fortune.GOOD, "兑为泽" to Fortune.GOOD,
+    "风水涣" to Fortune.GOOD, "水泽节" to Fortune.GOOD, "风泽中孚" to Fortune.GOOD,
+    "水火既济" to Fortune.GOOD,
+    // ── 凶 ──
+    "天地否" to Fortune.BAD, "山地剥" to Fortune.BAD, "泽水困" to Fortune.BAD,
+    "水山蹇" to Fortune.BAD, "火山旅" to Fortune.BAD, "天水讼" to Fortune.BAD,
+    "火水未济" to Fortune.BAD,
+    "地火明夷" to Fortune.BAD, "火泽睽" to Fortune.BAD, "水雷屯" to Fortune.BAD,
+    "山水蒙" to Fortune.BAD, "雷泽归妹" to Fortune.BAD, "泽风大过" to Fortune.BAD,
+    "山风蛊" to Fortune.BAD, "雷山小过" to Fortune.BAD,
+    // ── 平（其余默认）──
 )
 
 object Hexagrams {
