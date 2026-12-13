@@ -80,6 +80,8 @@ python tools/publish.py
 4. **version.json 在 commit 之前写**：否则它落在 commit 之后，远程永远是上一版。
 5. **raw.githubusercontent.com 有 CDN 缓存**：会短暂显示旧版；查真实内容用 API `contents` 端点。
 6. **桌面 APK 一律复制一份**（用户长期要求）：`C:\Users\NIU-XC\Desktop\XiXiの六壬阁-v{版本}.apk`。
+7. **App 检测更新读的是 GitHub Release 的 body**（`Updater.query()` 取第一条比本机新且有 .apk 的 release），不是 App 内置 DivChangelog。所以 Release 说明必须与 changelog 对齐：`python tools/sync_releases.py` 一键把 12 个版本全部对齐（已有 PATCH、缺失 POST 无安装包）。历史上 v1.0.0.10 被 `--replace` 污染过、v1.0.0.4 等 4 个 Release 缺失，均已补齐。
+8. **GitHub Releases 列表按创建时间倒序、不是版本号**——`Updater` 循环取第一条 `isNewer` 的，靠 `isNewer` 逐段比版本号兜底；早期无安装包版本会被 `nativeApkUrl()` 跳过，不会误推。
 
 ---
 
