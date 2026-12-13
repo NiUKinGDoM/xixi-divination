@@ -212,7 +212,10 @@ fun LiuYaoResultView(r: LiuYaoResult) {
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         // 卦名/吉凶已在结果页顶部主卦卡展示，这里只留「六爻排盘」小标题
         Text("六爻排盘", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
+        Text("动爻变出「变卦」，静爻不变。下表右侧「变爻」列即变卦在该位的爻。",
+            fontSize = 12.sp, color = InkMuted, lineHeight = 17.sp)
+        Spacer(Modifier.height(10.dp))
 
         // 六爻：从上爻(6)到初爻(1)展示
         for (idx in (5 downTo 0)) {
@@ -231,15 +234,35 @@ fun LiuYaoResultView(r: LiuYaoResult) {
                 Text(y.branch, fontSize = 14.sp, color = InkSecondary, modifier = Modifier.width(22.dp))
                 Text(if (y.yang) "⚊" else "⚋", fontSize = 22.sp,
                     color = if (y.moving) Color(0xFFDC2626) else Ink, modifier = Modifier.width(26.dp))
-                Text("→", fontSize = 13.sp, color = InkMuted)
-                Text(if (bian) "⚊" else "⚋", fontSize = 19.sp, color = InkSecondary, modifier = Modifier.width(24.dp))
-                if (y.moving) Text("动", fontSize = 12.sp, color = Color(0xFFDC2626))
+                Text("→", fontSize = 13.sp, color = if (y.moving) Color(0xFFDC2626) else InkMuted)
+                // ★变爻列：只有动爻才变出爻，用红底胶囊醒目标注；静爻显示「—」表示不变
+                if (y.moving) {
+                    Box(Modifier.clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xFFDC2626).copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                        Text(if (bian) "⚊" else "⚋", fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFFDC2626))
+                    }
+                    Text("变", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
+                } else {
+                    Text("—", fontSize = 16.sp, color = InkMuted, modifier = Modifier.width(24.dp))
+                    Text("静", fontSize = 12.sp, color = InkMuted)
+                }
                 Spacer(Modifier.weight(1f))
                 if (mark.isNotBlank()) Text(mark, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
             // ★每爻逐条解读（字号放大，独立成段便于阅读）
-            Text(yaoAnalysis(y, idx), fontSize = 14.sp, color = InkSecondary,
+            Text(yaoAnalysis(y, idx, r.palace), fontSize = 14.sp, color = InkSecondary,
                 lineHeight = 21.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
+        }
+        // ★变卦总结：动爻全部变完得到之卦，醒目标注
+        if (r.yaos.any { it.moving }) {
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
+                .background(Color(0xFFDC2626).copy(alpha = 0.10f))
+                .padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text("变卦·${r.bianName}　${r.bianUpper}上${r.bianLower}下 · ${r.palace}宫",
+                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
+            }
         }
         Spacer(Modifier.height(14.dp))
 
