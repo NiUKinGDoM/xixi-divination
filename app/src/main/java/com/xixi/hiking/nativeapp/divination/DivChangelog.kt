@@ -17,6 +17,12 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.2", "2026-12-13",
+            optimized = listOf("启用 R8 混淆发版：安装包从 27MB 瘦身到 5.6MB，功能不变")),
+
+        DivVersionNote("v1.0.1.1", "2026-12-13",
+            fixed = listOf("修复更新弹窗显示成徒步小记日志的问题（撞版本号误读内置日志），现显示本产品更新内容")),
+
         DivVersionNote("v1.0.1.0", "2026-12-13",
             added = listOf(
                 "设置→关于新增「占卜方法说明」：两法怎么测、准不准、有何用",
