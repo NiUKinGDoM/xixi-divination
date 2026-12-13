@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -64,6 +65,7 @@ import com.xixi.hiking.nativeapp.ui.settings.SettingsGroup
 import com.xixi.hiking.nativeapp.ui.settings.SettingsItem
 import com.xixi.hiking.nativeapp.ui.settings.GlassSwitch
 import com.xixi.hiking.nativeapp.ui.GlassOverlay
+import com.xixi.hiking.nativeapp.ui.DialogTitle
 import com.xixi.hiking.nativeapp.ui.GlassSegmented
 import com.xixi.hiking.nativeapp.ui.GlassTextField
 import com.xixi.hiking.nativeapp.ui.LocalOverlayClose
@@ -533,27 +535,6 @@ private fun PalaceChip(label: String, name: String, highlight: Boolean = false) 
     }
 }
 
-// ═══ 六爻占位 ═══
-@Composable
-private fun LiuYaoPlaceholder(onBack: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(top = 92.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        // ★返回键左对齐（与其他页一致），不跟着下面的内容一起居中
-        Box(
-            modifier = Modifier.align(Alignment.Start).size(36.dp)
-                .clip(RoundedCornerShape(Radii.BUTTON.dp))
-                .liquidGlassChip(corner = Radii.BUTTON).safeClickable(onClick = onBack),
-            contentAlignment = Alignment.Center
-        ) { Icon(Icons.Filled.ArrowBack, "返回", tint = Ink, modifier = Modifier.size(18.dp)) }
-        Spacer(Modifier.height(56.dp))
-        Icon(Icons.Filled.Casino, null, tint = InkMuted, modifier = Modifier.size(56.dp))
-        Spacer(Modifier.height(16.dp))
-        Text("六爻排盘 · 开发中", fontSize = Type.H2, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(8.dp))
-        Text("摇铜钱、装卦、纳甲六亲，正在搭建中", fontSize = Type.CAPTION, color = InkSecondary, textAlign = TextAlign.Center)
-    }
-}
-
 // ═══ 设置页：完全复用原生版 SettingsGroup / SettingsItem / GlassSwitch ═══
 @Composable
 private fun SettingsScreen(
@@ -567,6 +548,7 @@ private fun SettingsScreen(
     var editing by remember { mutableStateOf<DivProfile?>(null) }
     var confirmingDelete by remember { mutableStateOf<DivProfile?>(null) }
     var showChangelog by remember { mutableStateOf(false) }
+    var showMethodInfo by remember { mutableStateOf(false) }
 
     fun persist(list: List<DivProfile>) {
         profiles = list
@@ -642,8 +624,13 @@ private fun SettingsScreen(
             }
         ) {
             SettingsItem(
+                icon = Icons.Filled.Info,
+                title = "占卜方法说明", desc = "小六壬与六爻怎么起卦、准不准、有何用", topGap = 0,
+                onClick = { showMethodInfo = true }
+            )
+            SettingsItem(
                 icon = Icons.Filled.HistoryEdu,
-                title = "更新日志", desc = "查看各版本更新内容", topGap = 0,
+                title = "更新日志", desc = "查看各版本更新内容", topGap = 10,
                 onClick = { showChangelog = true }
             )
             SettingsItem(
@@ -655,6 +642,7 @@ private fun SettingsScreen(
     }
 
     if (showChangelog) DivChangelogDialog(onDismiss = { showChangelog = false })
+    if (showMethodInfo) MethodInfoDialog(onDismiss = { showMethodInfo = false })
 
     editing?.let { p ->
         ProfileEditDialog(
@@ -768,5 +756,50 @@ private fun ProfileEditDialog(
             onDismiss = { showPicker = false },
             onConfirm = { date -> birthday = date; showPicker = false }
         )
+    }
+}
+
+// ═══ 占卜方法说明弹窗：两法的测试方法 / 准确性定位 / 作用 ═══
+@Composable
+private fun MethodInfoDialog(onDismiss: () -> Unit) {
+    GlassOverlay(onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 22) {
+        Column {
+            DialogTitle("占卜方法说明", icon = Icons.Filled.Info)
+            Spacer(Modifier.height(6.dp))
+            Text("传统术数 · 娱乐参考，不构成科学结论", fontSize = 11.sp, color = InkMuted)
+            Spacer(Modifier.height(12.dp))
+            Column(Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+                MethodInfoBlock("小六壬 · 马前课",
+                    "测试方法：按问事当时的农历月、日、时辰起卦。月宫起大安顺数到问事月，日宫从月宫起初一顺数到日，时宫从日宫起子时顺数到时辰，时宫即结果宫。",
+                    "准确性：算法严格遵循传统「月日时」三步顺数法，六宫断语（原文、宜忌、应期、类象）按古籍整理，程序化校验无误。但术数本身未经科学实证，结果不对现实事件作保证。",
+                    "作用：帮你把「当下这一刻」的事放进传统框架里看一眼，宜忌提示可作决策时的心理参考，更像一次 structured 的静心梳理。")
+                Spacer(Modifier.height(10.dp))
+                MethodInfoBlock("六爻 · 纳甲筮法",
+                    "测试方法：摇铜钱六次（自下而上，三背老阳/三字老阴为动爻）或按时间起卦，排本卦变卦、纳甲地支、六亲六神与世应，再看动爻化卦。",
+                    "准确性：64卦按京房八宫编排，纳甲、六亲生克、世应、变卦均按传统规则，已用程序穷举校验（64卦×63种动爻组合全部自洽）。六神按真实日干支起。术数本身不作科学断言。",
+                    "作用：比小六壬更细，能分「用神」看财、官、文书、病讼等不同问题，逐爻追到变化环节，适合把复杂局面拆成要素逐一审视——仍是传统文化娱乐，不当决策依据。")
+                Spacer(Modifier.height(12.dp))
+                Text("共同说明：生辰只作档案记录，不参与任何算法；小六壬按问事当时起卦、六爻按摇卦时空装卦。结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
+                    fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
+            }
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth()) { GlassButton("知道了", primary = true, onClick = onDismiss) }
+        }
+    }
+}
+
+@Composable
+private fun MethodInfoBlock(title: String, test: String, accuracy: String, use: String) {
+    Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.SUB).padding(14.dp)) {
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+        Spacer(Modifier.height(8.dp))
+        Text("测试方法", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(test, fontSize = 12.sp, color = InkSecondary, lineHeight = 18.sp)
+        Spacer(Modifier.height(6.dp))
+        Text("准确性", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(accuracy, fontSize = 12.sp, color = InkSecondary, lineHeight = 18.sp)
+        Spacer(Modifier.height(6.dp))
+        Text("作用", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text(use, fontSize = 12.sp, color = InkSecondary, lineHeight = 18.sp)
     }
 }
