@@ -17,6 +17,14 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.7", "2026-12-13",
+            added = listOf(
+                "新增八字·紫微运势：首页入口，按档案生辰排四柱/命盘、看大运流年运势",
+                "八字用传统节气定月柱、立春分年；紫微十四主星+四化+大限",
+                "档案新增出生时辰（八字/紫微排盘必需，未填不排）"
+            ),
+            fixed = listOf("运势文案大白话三句，标注娱乐参考不构成决策依据")),
+
         DivVersionNote("v1.0.1.6", "2026-12-13",
             added = listOf("排盘/起卦结果页标题右边新增「总结」按钮：弹窗给出大白话三句结论（这事怎么样/关键看什么/建议怎么做），按所选问事匹配"),
             fixed = listOf("去掉结果页顶部重复的变卦文字行，只保留红底胶囊标注")),

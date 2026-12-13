@@ -84,7 +84,7 @@ import com.xixi.hiking.nativeapp.ui.theme.Type
 import java.util.Calendar
 
 /** 农历生日格式化："1990-05-20" → "1990年五月初五" */
-private fun formatLunarBirthday(raw: String): String {
+fun formatLunarBirthday(raw: String): String {
     val p = raw.split("-")
     val y = p.getOrNull(0) ?: return raw
     val m = p.getOrNull(1)?.toIntOrNull() ?: return raw
@@ -108,6 +108,7 @@ sealed class DivPage {
     ) : DivPage()  // 六爻·结果页
     object Settings : DivPage()
     object Records : DivPage()                   // 卦例存档
+    object Destiny : DivPage()                   // 八字紫微运势
 }
 
 /** 根：页面栈 + 转场动画。themeMode 由 MainActivity 持有，设置页可改。 */
@@ -134,6 +135,7 @@ fun DivinationApp(
             is DivPage.Result -> back(DivPage.Cast)
             is DivPage.LiuYaoResultPage -> back(DivPage.LiuYao)   // 六爻结果 → 起卦页
             DivPage.Records -> back(DivPage.Home)                // 卦例存档 → 首页
+            DivPage.Destiny -> back(DivPage.Home)               // 八字紫微 → 首页
             DivPage.Home -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackAt.longValue < 2000L) {
@@ -164,6 +166,7 @@ fun DivinationApp(
                 onSmallLiuRen = { go(DivPage.Cast) },
                 onLiuYao = { go(DivPage.LiuYao) },
                 onRecords = { go(DivPage.Records) },
+                onDestiny = { go(DivPage.Destiny) },
                 onSettings = { go(DivPage.Settings) }
             )
             DivPage.Cast -> CastScreen(
@@ -185,6 +188,7 @@ fun DivinationApp(
                 onAgain = { go(DivPage.LiuYao) }
             )
             DivPage.Records -> DivRecordsScreen(onBack = { back(DivPage.Home) })
+            DivPage.Destiny -> DestinyScreen(onBack = { back(DivPage.Home) })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
@@ -247,7 +251,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun HomeScreen(
     onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit,
-    onRecords: () -> Unit, onSettings: () -> Unit
+    onRecords: () -> Unit, onDestiny: () -> Unit, onSettings: () -> Unit
 ) {
     val ctx = LocalContext.current
     var profile by remember { mutableStateOf(ProfileStore.current(ctx)) }
@@ -279,6 +283,9 @@ private fun HomeScreen(
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 / 时间起卦 · 纳甲排盘",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
+        Spacer(Modifier.height(16.dp))
+        EntryCard(Icons.Filled.BrightnessAuto, "八字 · 紫微运势", "按生辰排盘 · 大运流年 · 需填时辰",
+            if (LocalIsDark.current) Color(0xFFC4B5FD) else Color(0xFF7C3AED), onDestiny)
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.HistoryEdu, "卦例存档", "保存的卦例 · 应验标记 · 仅存本机",
             if (LocalIsDark.current) Color(0xFFFCD34D) else Color(0xFFB45309), onRecords)
@@ -702,7 +709,8 @@ private fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Filled.Person,
                     title = p.nickname.ifBlank { "（未命名）" },
-                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "未填生日" else formatLunarBirthday(p.birthday)}",
+                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "未填生日" else formatLunarBirthday(p.birthday)}" +
+                           if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰",
                     titleSuffix = if (p.id == currentId) "当前" else null,
                     topGap = 8,
                     onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
@@ -818,6 +826,7 @@ private fun ProfileEditDialog(
     var gender by remember { mutableStateOf(profile.gender) }
     // ★修 bug：birthday 必须是 var，选完农历日期要写回这里才能回显+保存
     var birthday by remember { mutableStateOf(profile.birthday) }
+    var birthHour by remember { mutableStateOf(profile.birthHour) }  // ★时辰
     var showPicker by remember { mutableStateOf(false) }
     val close = LocalOverlayClose.current
 
@@ -847,7 +856,7 @@ private fun ProfileEditDialog(
             )
             Spacer(Modifier.height(16.dp))
 
-            Text("生辰（选填，仅作档案，不参与起卦）", fontSize = Type.LABEL, color = InkSecondary)
+            Text("生辰（八字/紫微排盘用，需农历生日+时辰）", fontSize = Type.LABEL, color = InkSecondary)
             Spacer(Modifier.height(6.dp))
             // 点一下开农历选择器；选完写回 birthday 状态，立即回显
             Box(
@@ -859,13 +868,36 @@ private fun ProfileEditDialog(
                     fontSize = Type.BODY, color = if (birthday.isBlank()) InkMuted else Ink
                 )
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
+            // ★时辰选择（八字时柱 / 紫微命宫必需）
+            Text("出生时辰", fontSize = Type.TINY, color = InkMuted)
+            Spacer(Modifier.height(6.dp))
+            val hours = listOf("子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥")
+            for (row in 0..1) {
+                Row(Modifier.fillMaxWidth()) {
+                    for (col in 0..5) {
+                        val hi = row * 6 + col
+                        val on = birthHour == hi
+                        Box(Modifier.weight(1f).clip(RoundedCornerShape(Radii.BUTTON.dp))
+                            .liquidGlassChip(corner = Radii.BUTTON, strong = on)
+                            .safeClickable { birthHour = hi }
+                            .padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            Text(hours[hi], fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                                color = if (on) AccentIndigo else InkSecondary)
+                        }
+                        if (col < 5) Spacer(Modifier.width(4.dp))
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(14.dp))
 
             // ★去掉「取消」：与弹窗底部关闭键功能重复，关闭键二选一即可
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Box(Modifier.fillMaxWidth()) {
                     GlassButton("保存", onClick = {
-                        onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))
+                        onSave(profile.copy(nickname = nickname.trim(), gender = gender,
+                            birthday = birthday, birthHour = birthHour))
                         close()
                     }, primary = true)
                 }

@@ -17,8 +17,12 @@ data class DivProfile(
     val id: String,
     val nickname: String,
     val gender: String,   // "男" | "女" | "保密"
-    val birthday: String  // "YYYY-MM-DD" 或空
-)
+    val birthday: String, // 农历 "YYYY-MM-DD" 或空
+    val birthHour: Int = -1   // ★时辰序号 0=子..11=亥；-1=未填（八字/紫微排盘前必须补）
+) {
+    val hourName: String get() = if (birthHour in 0..11)
+        listOf("子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥")[birthHour] else ""
+}
 
 object ProfileStore {
     private const val KEY_PROFILES = "div_profiles"      // JSON 数组
@@ -35,7 +39,8 @@ object ProfileStore {
                     id = o.optString("id", ""),
                     nickname = o.optString("nickname", "我"),
                     gender = o.optString("gender", "保密"),
-                    birthday = o.optString("birthday", "")
+                    birthday = o.optString("birthday", ""),
+                    birthHour = o.optInt("birthHour", -1)   // 老档案默认未填
                 )
             }
         } catch (t: Throwable) {
@@ -51,6 +56,7 @@ object ProfileStore {
             o.put("nickname", p.nickname)
             o.put("gender", p.gender)
             o.put("birthday", p.birthday)
+            o.put("birthHour", p.birthHour)
             arr.put(o)
         }
         Prefs.setString(ctx, KEY_PROFILES, arr.toString())

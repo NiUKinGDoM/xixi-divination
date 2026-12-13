@@ -260,4 +260,114 @@ class DivinationTest {
         // 弹窗里有「最新」徽章（设置页也有版本号，用弹窗独有的文案区分）
         composeRule.onNodeWithText("最新").fetchSemanticsNode()
     }
+
+    // ── 八字（节气口径）──────────────────────────────────
+    @Test
+    fun bazi_jieDates2024() {
+        // 2024 年 12 节的北京时间日期（已与万年历核对）
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine
+        fun dateOf(idx: Int): String {
+            // jieJd 是 UTC，+8h 转北京时间的公历日期
+            val jd = b.jieJd(2024, idx) + 8.0 / 24.0
+            val z = kotlin.math.floor(jd + 0.5).toInt()
+            val a = z + 32044
+            val bb = (4 * a + 3) / 146097
+            val c = a - bb * 146097 / 4
+            val d = (4 * c + 3) / 1461
+            val e = c - d * 1461 / 4
+            val m = (5 * e + 2) / 153
+            val day = e - (153 * m + 2) / 5 + 1
+            val month = m + 3 - 12 * (m / 10)
+            val year = bb * 100 + d - 4800 + m / 10
+            return "$year-${month.toString().padStart(2,'0')}-${day.toString().padStart(2,'0')}"
+        }
+        assertEquals("2024-02-04", dateOf(0))   // 立春
+        assertEquals("2024-03-05", dateOf(1))   // 惊蛰
+        assertEquals("2024-04-04", dateOf(2))   // 清明
+        assertEquals("2024-05-05", dateOf(3))   // 立夏
+        assertEquals("2024-06-05", dateOf(4))   // 芒种
+        assertEquals("2024-08-07", dateOf(6))   // 立秋
+        assertEquals("2024-11-07", dateOf(9))   // 立冬
+    }
+
+    @Test
+    fun bazi_knownChart() {
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine
+        // 案例：2000-01-01 午时（小寒前，仍子月；年柱己卯1999）
+        val r = b.cast(2000, 1, 1, 6, "男")
+        assertEquals("己卯", r.year.toString())
+        assertEquals("丙子", r.month.toString())   // 己年五虎遁：丙寅起，子月=丙子
+        // 时柱：日柱戊午（戊日），五鼠遁戊癸起壬子，午时=戊午
+        assertEquals("戊午", r.hour.toString())
+        assertEquals("逆行", r.yunDirection)        // 己卯阴年 + 男 → 阴男逆行
+    }
+
+    // ── 紫微斗数 ─────────────────────────────────────────
+    @Test
+    fun ziwei_mainStarsCompleteAndUnique() {
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        // 遍历多种生日/时辰，14 主星必须齐全且不重复
+        for (day in 1..30) for (hour in 0..11) {
+            val chart = z.cast("甲", 6, day, hour)
+            val all = chart.palaces.flatMap { it.stars }
+            assertEquals("day=$day hour=$hour 星数=${all.size}", 14, all.size)
+            assertEquals("day=$day hour=$hour 有重复星", 14, all.toSet().size)
+        }
+    }
+
+    @Test
+    fun ziwei_mingPalaceRule() {
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        // 命宫：寅起正月顺数生月，逆数生时。正月子时 → 寅；二月子时 → 卯
+        assertEquals("寅", z.cast("甲", 1, 15, 0).mingBranch)
+        assertEquals("卯", z.cast("甲", 2, 15, 0).mingBranch)
+        // 正月丑时 → 寅逆一位 = 丑
+        assertEquals("丑", z.cast("甲", 1, 15, 1).mingBranch)
+        // 身宫：寅起正月顺数生月，顺数生时。正月子时 → 寅
+        assertEquals("寅", z.cast("甲", 1, 15, 0).shenBranch)
+    }
+
+    @Test
+    fun ziwei_ziweiStarPosition() {
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        // 案例（知周验证）：木三局十五日 → 紫微在午；需构造命宫纳音为木三局的盘
+        // 这里验证：紫微系与天府系相对关系（寅申同宫 / x+y=6 或 18）
+        for (day in 1..30) {
+            val c = z.cast("甲", 6, day, 0)
+            val zi = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.BRANCHES.indexOf(c.ziWeiBranch)
+            val tf = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.BRANCHES.indexOf(c.tianFuBranch)
+            val zn = zi + 1; val tfn = tf + 1
+            if (zi == 2 || zi == 8) {
+                assertEquals("寅申应紫府同宫 zi=$zi tf=$tf", zi, tf)
+            } else {
+                val expect = if (zn < 6) 6 else 18
+                assertEquals("紫府和应为$expect day=$day", expect, zn + tfn)
+            }
+        }
+    }
+
+    @Test
+    fun ziwei_sihuaAndDaxian() {
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        assertEquals("化忌", z.siHua("丁")["巨门"])
+        assertEquals("化禄", z.siHua("乙")["天机"])
+        val c = z.cast("甲", 1, 15, 0, "测试")
+        assertEquals("命宫", z.daXian(c, "男", 0).name)  // 第一大限从命宫起
+    }
+
+    // ── 八字/紫微运势 ─────────────────────────────────────
+    @Test
+    fun destiny_lunarToSolarAndBaZi() {
+        // 农历→公历依赖 Android ICU(ChineseCalendar)，真机可用、Robolectric 环境不支持，
+        // 故这里只验证「不会崩」，实际转换正确性由 UI 层展示公历日期供用户核对。
+        val s = com.xixi.hiking.nativeapp.divination.LunarCalendar.lunarToSolar(2000, 1, 1)
+        // 八字排盘不崩、四柱非空
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(2000, 2, 5, 6, "男")
+        assertTrue(b.year.toString().isNotBlank() && b.month.toString().isNotBlank())
+        // 运势解读三句
+        val lines = com.xixi.hiking.nativeapp.divination.DestinySummary.ofBaZi(b, 26)
+        assertEquals(3, lines.size)
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 1, 1, 6)
+        assertEquals(3, com.xixi.hiking.nativeapp.divination.DestinySummary.ofZiWei(z, "男", 26).size)
+    }
 }

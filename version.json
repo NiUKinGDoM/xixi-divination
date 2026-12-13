@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.1.6",
-  "version": "1.0.1.6",
-  "apk": "xixi-divination-1.0.1.6.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.6/xixi-divination-1.0.1.6.apk",
-  "notes": "【新增】\n- 排盘/起卦结果页标题右边新增「总结」按钮：弹窗给出大白话三句结论（这事怎么样/关键看什么/建议怎么做），按所选问事匹配\n【修复】\n- 去掉结果页顶部重复的变卦文字行，只保留红底胶囊标注\n",
-  "published": "2026-12-13T15:55:56+08:00"
+  "tag": "v1.0.1.7",
+  "version": "1.0.1.7",
+  "apk": "xixi-divination-1.0.1.7.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.7/xixi-divination-1.0.1.7.apk",
+  "notes": "【新增】\n- 新增八字·紫微运势：首页入口，按档案生辰排四柱/命盘、看大运流年运势\n- 八字用传统节气定月柱、立春分年；紫微十四主星+四化+大限\n- 档案新增出生时辰（八字/紫微排盘必需，未填不排）\n【修复】\n- 运势文案大白话三句，标注娱乐参考不构成决策依据\n",
+  "published": "2026-12-13T16:22:10+08:00"
 }
