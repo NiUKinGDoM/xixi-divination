@@ -21,7 +21,7 @@ android {
         // ★★复用徒步小记的四段版本号规则（唯一输入 vc，versionName 自动算）：
         //   索引 = vc - 1；四段 = 1.(索引/121 % 11).(索引/11 % 11).(索引 % 11)
         //   首版 vc=1 → 1.0.0.0。以后升版只改 val vc 一行（tools/bump.py）。
-        val vc = 14
+        val vc = 15
         val vi = vc - 1
         versionCode = vc
         versionName = "1.${(vi / 121) % 11}.${(vi / 11) % 11}.${vi % 11}"

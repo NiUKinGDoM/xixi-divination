@@ -50,9 +50,13 @@ import com.xixi.hiking.nativeapp.ui.theme.Type
 
 /** 六爻排盘页：摇铜钱 / 时间起卦两法，排本卦变卦 + 纳甲六亲六神世应 */
 @Composable
-fun LiuYaoScreen(onBack: () -> Unit, onResult: (LiuYaoResult) -> Unit) {
+fun LiuYaoScreen(
+    onBack: () -> Unit,
+    onResult: (LiuYaoResult, String) -> Unit   // ★带上问事类型
+) {
     var tab by remember { mutableStateOf(0) }   // 0=摇铜钱 1=时间起卦
     var tosses by remember { mutableStateOf<List<CoinToss>>(emptyList()) }
+    var question by remember { mutableStateOf("") }   // ★问事类型（固定选项，不手输）
     // ★结果不再内嵌本页，而是跳独立结果页（与小六壬一致）
 
     // ★精确日干支（按公历日算 JDN，六神按日干起），不再写死甲子
@@ -74,7 +78,11 @@ fun LiuYaoScreen(onBack: () -> Unit, onResult: (LiuYaoResult) -> Unit) {
         Text("六爻排盘", fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
         Text("纳甲筮法 · 本卦变卦与六亲六神", fontSize = Type.CAPTION, color = InkSecondary)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
+
+        // ★问事类型：固定选项，不让手输（保证用神映射准确）
+        QuestionPicker(selected = question, onSelect = { question = it })
+        Spacer(Modifier.height(16.dp))
 
         GlassSegmented(listOf("摇铜钱", "时间起卦"), tab, { tab = it; tosses = emptyList() })
         Spacer(Modifier.height(18.dp))
@@ -87,8 +95,11 @@ fun LiuYaoScreen(onBack: () -> Unit, onResult: (LiuYaoResult) -> Unit) {
                         val next = tosses + LiuYaoEngine.shake()
                         tosses = next
                         if (next.size == 6) {
+                            val lunar = LunarCalendar.fromCalendar(today)
+                            val monthZhi = listOf("寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑")[
+                                (lunar.month - 1).coerceIn(0, 11)]
                             onResult(LiuYaoEngine.cast(next, todayGanzhi.first, todayGanzhi.second,
-                                "${todayGanzhi.first}${todayGanzhi.second}日"))
+                                "${todayGanzhi.first}${todayGanzhi.second}日", monthBranch = monthZhi), question)
                         }
                     }
                 },
@@ -98,8 +109,38 @@ fun LiuYaoScreen(onBack: () -> Unit, onResult: (LiuYaoResult) -> Unit) {
             TimeCastSection(onCast = { y, m, d, h, text ->
                 // 时间起卦也按所选公历日取精确干支起六神
                 val gz = LunarCalendar.ganzhiOfDay(y, m, d)
-                onResult(LiuYaoEngine.castByTime(y, m, d, h, gz.first, gz.second, text))
+                onResult(LiuYaoEngine.castByTime(y, m, d, h, gz.first, gz.second, text), question)
             })
+        }
+    }
+}
+
+/** 问事类型固定选项（每 2 个一行，点选高亮；再点已选项可取消） */
+@Composable
+private fun QuestionPicker(selected: String, onSelect: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(14.dp)) {
+        Text("问什么事？", fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(4.dp))
+        Text("选定后用神分析更精准（不选则按通用解读）", fontSize = Type.TINY, color = InkMuted)
+        Spacer(Modifier.height(10.dp))
+        val opts = DivQuestions.ALL
+        for (i in opts.indices step 2) {
+            Row(Modifier.fillMaxWidth()) {
+                for (j in i until minOf(i + 2, opts.size)) {
+                    val q = opts[j]
+                    val on = selected == q.label
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(Radii.BUTTON.dp))
+                        .liquidGlassChip(corner = Radii.BUTTON, strong = on)
+                        .safeClickable { onSelect(if (on) "" else q.label) }
+                        .padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                        Text(q.label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                            color = if (on) AccentIndigo else InkSecondary)
+                    }
+                    if (j == i) Spacer(Modifier.width(8.dp))
+                }
+                if (i + 1 >= opts.size) Spacer(Modifier.weight(1f))  // 奇数个时补位
+            }
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -208,7 +249,7 @@ private fun zhishi(i: Int): String = listOf("子","丑","寅","卯","辰","巳",
 
 /** 排盘结果：本卦 / 变卦六爻（自上而下），带六神、六亲、地支、世应、动爻 */
 @Composable
-fun LiuYaoResultView(r: LiuYaoResult) {
+fun LiuYaoResultView(r: LiuYaoResult, question: String = "") {
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         // 卦名/吉凶已在结果页顶部主卦卡展示，这里只留「六爻排盘」小标题
         Text("六爻排盘", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -269,7 +310,7 @@ fun LiuYaoResultView(r: LiuYaoResult) {
         // ★整体分析（卦象 / 动爻 / 世应 / 变卦走向）
         Text("整体分析", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
-        overallAnalysis(r).forEach { line ->
+        overallAnalysis(r, question).forEach { line ->
             Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                 Text("· ", fontSize = 14.sp, color = AccentIndigo)
                 Text(line, fontSize = 14.sp, color = InkSecondary, lineHeight = 21.sp,

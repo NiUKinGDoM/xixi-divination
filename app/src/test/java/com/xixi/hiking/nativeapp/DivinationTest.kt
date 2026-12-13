@@ -155,6 +155,32 @@ class DivinationTest {
     }
 
     @Test
+    fun question_options_map_to_yongshen() {
+        val d = com.xixi.hiking.nativeapp.divination.DivQuestions
+        assertEquals(10, d.ALL.size)                       // 固定 10 项，不让手输
+        assertEquals("妻财", d.of("求财投资")!!.yongShen)
+        assertEquals("官鬼", d.of("事业工作")!!.yongShen)
+        assertEquals("父母", d.of("学业考试")!!.yongShen)
+        // 感情问事按性别区分用神
+        assertEquals("妻财", d.yongShenFor("感情婚姻", "男"))
+        assertEquals("官鬼", d.yongShenFor("感情婚姻", "女"))
+    }
+
+    @Test
+    fun question_focuses_analysis() {
+        // 乾为天：六亲含妻财，选「求财投资」后分析应聚焦妻财而非泛泛
+        val tosses = List(6) { com.xixi.hiking.nativeapp.divination.CoinToss(2) }
+        val r = com.xixi.hiking.nativeapp.divination.LiuYaoEngine.cast(
+            tosses, "甲", "子", "甲子日", monthBranch = "寅")
+        val general = com.xixi.hiking.nativeapp.divination.overallAnalysis(r)
+        val focused = com.xixi.hiking.nativeapp.divination.overallAnalysis(r, "求财投资")
+        assertTrue(focused.any { it.contains("所问") && it.contains("求财投资") })
+        assertTrue(focused.any { it.contains("用神") })
+        assertTrue(focused.any { it.contains("旺衰") && it.contains("月建寅") })
+        assertTrue(general.none { it.contains("所问") })
+    }
+
+    @Test
     fun ganzhi_knownJiaziDays() {
         // 两个已知甲子日，差 18360=60×306，互证基准正确
         assertEquals("甲" to "子", LunarCalendar.ganzhiOfDay(1949, 10, 1))

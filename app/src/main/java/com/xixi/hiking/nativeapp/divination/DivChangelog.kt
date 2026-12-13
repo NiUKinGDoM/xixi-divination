@@ -17,6 +17,17 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.3", "2026-12-13",
+            added = listOf(
+                "卦例存档：排盘结果可保存，标记应验/未验、展开详情、删除（设置→关于→卦例存档）",
+                "起卦前选「问什么事」固定选项（两模块一致），分析聚焦对应用神六亲",
+                "六爻结果页新增「再起一卦」快捷按钮"
+            ),
+            optimized = listOf(
+                "整体分析加入旺衰判断（月建/日辰对用神爻与世爻的生克）",
+                "问事由手输改为固定选项，保证用神映射准确"
+            )),
+
         DivVersionNote("v1.0.1.2", "2026-12-13",
             optimized = listOf("启用 R8 混淆发版：安装包从 27MB 瘦身到 5.6MB，功能不变")),
 

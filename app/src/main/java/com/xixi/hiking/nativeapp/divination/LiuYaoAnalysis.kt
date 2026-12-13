@@ -29,6 +29,36 @@ private fun relation(self: String, branch: String): String {
 }
 // SHENG_OF / KE_OF 直接复用 LiuYaoData.kt 的定义（同包、单一真值）
 
+/**
+ * 问事类型固定选项（不让用户手输，保证用神映射准确）。
+ * 每项 = 显示名 → 用神六亲 + 提示。
+ * 「用神」是六爻断卦里代表所问之事的爻：问财看妻财、问事业看官鬼……
+ */
+object DivQuestions {
+    data class Question(val label: String, val yongShen: String, val hint: String)
+
+    val ALL = listOf(
+        Question("感情婚姻", "妻财", "男问感情以妻财为用神，女问以官鬼为用神；兼看世应"),
+        Question("事业工作", "官鬼", "问职位、事业、官司以官鬼为用神"),
+        Question("求财投资", "妻财", "问钱财、投资、货款以妻财为用神"),
+        Question("疾病健康", "子孙", "问病以子孙为用神（子孙克官鬼，为福神），官鬼为病"),
+        Question("官司诉讼", "官鬼", "问官司以官鬼为用神，子孙为解神"),
+        Question("寻物失物", "妻财", "问失物以妻财为用神，兼看子孙（财物根源）"),
+        Question("行人归期", "父母", "问行人、亲人归期以父母为用神"),
+        Question("学业考试", "父母", "问学业、文书、考试以父母为用神"),
+        Question("出行平安", "世爻", "问出行以世爻为自身，兼看子孙（福神）"),
+        Question("其他杂事", "", "无特定用神，以世应和动爻为主")
+    )
+
+    fun of(label: String): Question? = ALL.firstOrNull { it.label == label }
+
+    /** 根据性别微调用神（感情问事：男看妻财、女看官鬼） */
+    fun yongShenFor(label: String, gender: String = ""): String {
+        val q = of(label) ?: return ""
+        return if (label == "感情婚姻" && gender == "女") "官鬼" else q.yongShen
+    }
+}
+
 /** 动爻化出某六亲的传统含义（用神得失的核心判断） */
 private fun huaLiuQin(from: String, to: String): String = when {
     from == to -> "化同气，此事仍有反复，须看旺衰"
@@ -63,9 +93,40 @@ fun yaoAnalysis(y: Yao, index: Int, palaceElement: String): String {
 }
 
 /** 整体分析：卦象 + 世应生克 + 动爻化爻 + 用神取向 + 变卦走向 */
-fun overallAnalysis(r: LiuYaoResult): List<String> {
+/**
+ * 某爻的旺衰：月建、日辰对该爻地支五行的生克。
+ * 传统口径：月建力量最大，日辰次之；得生扶为旺，被克为衰。
+ */
+private fun wangShuai(branch: String, monthZhi: String, dayZhi: String): String {
+    val be = BRANCH_ELEMENT[branch] ?: return "平"
+    val mEl = BRANCH_ELEMENT[monthZhi] ?: return "平"
+    val dEl = BRANCH_ELEMENT[dayZhi] ?: return "平"
+    val score = (if (SHENG_OF[mEl] == be || mEl == be) 2 else if (KE_OF[mEl] == be) -2 else 0) +
+                (if (SHENG_OF[dEl] == be || dEl == be) 1 else if (KE_OF[dEl] == be) -1 else 0)
+    return when {
+        score >= 2 -> "旺（得月建/日辰生扶）"
+        score == 1 -> "偏旺（得日辰生扶）"
+        score == 0 -> "平"
+        score == -1 -> "偏衰（日辰克）"
+        else -> "衰（月建克，休囚无力）"
+    }
+}
+
+fun overallAnalysis(r: LiuYaoResult, question: String = ""): List<String> {
     val out = mutableListOf<String>()
     out += "本卦「${r.benName}」（${r.palace}宫）${r.text}"
+
+    // ★问事聚焦：按用户所选类型锁定用神六亲，不再泛泛而谈
+    val qs = DivQuestions.of(question)
+    val yongShen = qs?.yongShen ?: ""
+    if (qs != null && yongShen.isNotBlank()) {
+        val matches = r.yaos.mapIndexed { i, y -> i to y }.filter { it.second.liuQin == yongShen }
+        val head = if (matches.isEmpty()) "卦中无${yongShen}爻（用神不上卦，事多不顺或需待时）"
+        else "用神${yongShen}在卦 ${matches.size} 处（${matches.joinToString("、") { "第${it.first+1}爻" }}）"
+        out += "所问「${qs.label}」：${qs.hint}。$head。"
+    } else if (qs != null) {
+        out += "所问「${qs.label}」：${qs.hint}。"
+    }
 
     val shiYao = r.yaos[r.shi - 1]
     val yingYao = r.yaos[r.ying - 1]
@@ -79,6 +140,14 @@ fun overallAnalysis(r: LiuYaoResult): List<String> {
         else -> "以旺衰动静论断。"
     }
 
+    // ★旺衰：月建（农历月支）与日辰对用神爻 / 世爻的生克
+    if (r.monthBranch.isNotBlank()) {
+        val focus = if (yongShen.isNotBlank())
+            r.yaos.firstOrNull { it.liuQin == yongShen } ?: shiYao
+        else shiYao
+        out += "旺衰（月建${r.monthBranch}、日辰${r.dayBranch}）：${focus.liuQin}爻（${focus.branch}）${wangShuai(focus.branch, r.monthBranch, r.dayBranch)}；世爻${shiYao.branch}${wangShuai(shiYao.branch, r.monthBranch, r.dayBranch)}。"
+    }
+
     val moving = r.yaos.mapIndexed { i, y -> i to y }.filter { it.second.moving }
     if (moving.isEmpty()) {
         out += "六爻安静无动：事态平稳，依卦辞与世应守常即可。"
@@ -90,7 +159,7 @@ fun overallAnalysis(r: LiuYaoResult): List<String> {
         out += "动爻${moving.size}处：" + lines.joinToString("、") + "。世应动者事关切身，余爻动者看其六亲类象。"
     }
 
-    out += "用神取向：问财看妻财、问事业官司看官鬼、问文书房产看父母、问子女病愈看子孙、问朋友竞争看兄弟。"
+    if (qs == null) out += "用神取向：问财看妻财、问事业官司看官鬼、问文书房产看父母、问子女病愈看子孙、问朋友竞争看兄弟。"
 
     if (r.bianName != r.benName) {
         out += "变卦「${r.bianName}」为结局走向：${Hexagrams.info(r.bianLower, r.bianUpper).text}。"

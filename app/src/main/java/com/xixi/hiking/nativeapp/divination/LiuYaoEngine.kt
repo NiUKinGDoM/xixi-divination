@@ -51,6 +51,7 @@ data class LiuYaoResult(
     val text: String,                // 卦辞
     val fortune: Fortune,            // 本卦吉凶（供结果页大字标识）
     val dayStem: String, val dayBranch: String,
+    val monthBranch: String,         // 月建地支（旺衰判断用，农历月：正寅二卯…十二丑）
     val lunarText: String
 )
 
@@ -72,7 +73,8 @@ object LiuYaoEngine {
     fun cast(
         tosses: List<CoinToss>,
         dayStem: String = "甲", dayBranch: String = "子",
-        lunarText: String = "", method: String = "摇铜钱"
+        lunarText: String = "", method: String = "摇铜钱",
+        monthBranch: String = "寅"
     ): LiuYaoResult {
         require(tosses.size == 6)
         val lines = linesOf(tosses)
@@ -116,6 +118,7 @@ object LiuYaoEngine {
             yaos = yaos, bianYaos = bianLines.map { it == 1 },
             text = info.text, fortune = info.fortune,
             dayStem = dayStem, dayBranch = dayBranch,
+            monthBranch = monthBranch,
             lunarText = lunarText
         )
     }
@@ -151,7 +154,9 @@ object LiuYaoEngine {
             }
             CoinToss(heads)
         }
-        return cast(tosses, dayStem, dayBranch, lunarText, method = "时间起卦")
+        val monthZhi = listOf("寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑")[
+            (month - 1).coerceIn(0, 11)]
+        return cast(tosses, dayStem, dayBranch, lunarText, method = "时间起卦", monthBranch = monthZhi)
     }
 
     /** 随机摇一次铜钱（3 枚，返回字面数 0..3） */
