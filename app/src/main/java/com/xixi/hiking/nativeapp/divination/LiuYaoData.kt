@@ -51,8 +51,11 @@ val BRANCH_ELEMENT = mapOf(
     "午" to "火", "未" to "土", "申" to "金", "酉" to "金", "戌" to "土", "亥" to "水"
 )
 
-private val SHENG = mapOf("木" to "火", "火" to "土", "土" to "金", "金" to "水", "水" to "木")
-private val KE = mapOf("木" to "土", "土" to "水", "水" to "火", "火" to "金", "金" to "木")
+val SHENG_OF = mapOf("木" to "火", "火" to "土", "土" to "金", "金" to "水", "水" to "木")
+val KE_OF = mapOf("木" to "土", "土" to "水", "水" to "火", "火" to "金", "金" to "木")
+// 兼容旧名（引擎与校验脚本按 SHENG/KE 引用）
+val SHENG get() = SHENG_OF
+val KE get() = KE_OF
 
 /** 以"我"（卦宫五行）为准，求某爻地支对应的六亲 */
 fun liuQin(selfElement: String, branch: String): String {
@@ -104,15 +107,19 @@ val HEX_FORTUNE: Map<String, Fortune> = mapOf(
     "震为雷" to Fortune.GOOD, "艮为山" to Fortune.GOOD, "风山渐" to Fortune.GOOD,
     "雷火丰" to Fortune.GOOD, "巽为风" to Fortune.GOOD, "兑为泽" to Fortune.GOOD,
     "风水涣" to Fortune.GOOD, "水泽节" to Fortune.GOOD, "风泽中孚" to Fortune.GOOD,
-    "水火既济" to Fortune.GOOD,
+    "水火既济" to Fortune.GOOD, "天火同人" to Fortune.GOOD, "水地比" to Fortune.GOOD,
     // ── 凶 ──
     "天地否" to Fortune.BAD, "山地剥" to Fortune.BAD, "泽水困" to Fortune.BAD,
     "水山蹇" to Fortune.BAD, "火山旅" to Fortune.BAD, "天水讼" to Fortune.BAD,
     "火水未济" to Fortune.BAD,
     "地火明夷" to Fortune.BAD, "火泽睽" to Fortune.BAD, "水雷屯" to Fortune.BAD,
     "山水蒙" to Fortune.BAD, "雷泽归妹" to Fortune.BAD, "泽风大过" to Fortune.BAD,
-    "山风蛊" to Fortune.BAD, "雷山小过" to Fortune.BAD,
-    // ── 平（其余默认）──
+    "山风蛊" to Fortune.BAD, "雷山小过" to Fortune.BAD, "坎为水" to Fortune.BAD,
+    // ── 平（中性卦，需结合动爻与用神判断）──
+    "天风姤" to Fortune.NEUTRAL, "风地观" to Fortune.NEUTRAL, "地水师" to Fortune.NEUTRAL,
+    "山泽损" to Fortune.NEUTRAL, "天泽履" to Fortune.NEUTRAL, "水风井" to Fortune.NEUTRAL,
+    "风天小畜" to Fortune.NEUTRAL, "火雷噬嗑" to Fortune.NEUTRAL, "山雷颐" to Fortune.NEUTRAL,
+    "离为火" to Fortune.NEUTRAL, "坤为地" to Fortune.NEUTRAL, "水天需" to Fortune.NEUTRAL,
 )
 
 object Hexagrams {
