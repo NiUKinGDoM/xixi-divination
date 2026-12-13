@@ -821,17 +821,29 @@ fun UpdateAvailableDialog(
                 fontSize = 12.sp, lineHeight = 17.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            // ★★2026-11-09 更新内容优先用 **App 内置日志**（对齐 Web 版 showUpdateModal）
+            // ★★六壬阁：更新内容必须用**本产品自己的** DivChangelog，不能用徒步的 NativeChangelog！
             //
-            //   Web 版的教训写得明明白白：直接渲染 GitHub Release 的 body，
-            //   用户在更新弹窗里看到的是"门禁项数、构建细节、验证结果表格" ——
-            //   那是写给 Release 页面看的技术文档，不是给人看的更新说明。
-            //   内置日志（NativeChangelog）只写"用户看得见的变化"，而且离线也能显示。
-            //   只有内置没有这个版本（比如推了个未来版本）才回退到 release.body。
-            val builtinBody = NativeChangelog
-                .firstOrNull { it.first.equals(release.tag, ignoreCase = true) }
-                ?.second
-            val bodyText = (builtinBody ?: release.body).trim()
+            //   踩过的坑：这里原本继承徒步小记的 `NativeChangelog.firstOrNull { tag }`，
+            //   六壬阁 v1.0.1.0 恰好与徒步历史版本撞号，于是弹窗显示了徒步的
+            //   「液态玻璃全面上线 / 统计卡主次分离」——完全牛头不对马嘴。
+            //   DivChangelog 是结构化三类（added/fixed/optimized），拼成可读文本；
+            //   内置日志离线也能显示；找不到该版本才回退到 GitHub Release body。
+            val note = com.xixi.hiking.nativeapp.divination.DivChangelog.versions
+                .firstOrNull { it.version.equals(release.tag, ignoreCase = true) }
+            val builtinBody = note?.let {
+                buildString {
+                    if (it.added.isNotEmpty()) {
+                        append("【新增】\n"); it.added.forEach { s -> append("＋ $s\n") }
+                    }
+                    if (it.fixed.isNotEmpty()) {
+                        append("【修复】\n"); it.fixed.forEach { s -> append("＋ $s\n") }
+                    }
+                    if (it.optimized.isNotEmpty()) {
+                        append("【优化】\n"); it.optimized.forEach { s -> append("＋ $s\n") }
+                    }
+                }
+            }
+            val bodyText = (builtinBody?.takeIf { it.isNotBlank() } ?: release.body).trim()
             if (bodyText.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Column(
