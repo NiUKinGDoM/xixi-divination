@@ -331,26 +331,30 @@ private fun CastScreen(onBack: () -> Unit, onResult: (LiuRenResult, String, Stri
             modifier = Modifier.fillMaxWidth()
                 .glassPanel(corner = Radii.CARD).padding(16.dp)
         ) {
+            // ★「现在」按钮放在日期区右上角，与起卦按钮分开
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("起卦时间", fontSize = Type.LABEL, fontWeight = FontWeight.Bold,
+                    color = Ink, modifier = Modifier.weight(1f))
+                Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp)).liquidGlassChip(corner = Radii.PILL)
+                    .safeClickable {
+                        val l = LunarCalendar.fromCalendar(Calendar.getInstance())
+                        month = l.month; day = l.day; shichen = l.hourIndex
+                    }.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Refresh, null, tint = AccentIndigo, modifier = Modifier.size(13.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("现在", fontSize = Type.TINY, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             PickerRow("农历月", "$month 月", { month = if (month <= 1) 12 else month - 1 }, { month = if (month >= 12) 1 else month + 1 })
             Spacer(Modifier.height(10.dp))
             PickerRow("农历日", "$day 日", { day = if (day <= 1) 30 else day - 1 }, { day = if (day >= 30) 1 else day + 1 })
             Spacer(Modifier.height(10.dp))
             PickerRow("时辰", LiuRenData.shichenNames[shichen] + "时", { shichen = (shichen + 11) % 12 }, { shichen = (shichen + 1) % 12 })
         }
-        // ★「现在」按钮移到起卦按钮正上方
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.BUTTON)
-            .safeClickable {
-                val l = LunarCalendar.fromCalendar(Calendar.getInstance())
-                month = l.month; day = l.day; shichen = l.hourIndex
-            }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Refresh, null, tint = Ink, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("现在", fontSize = Type.BODY, fontWeight = FontWeight.SemiBold, color = Ink)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
         Box(Modifier.fillMaxWidth()) { GlassButton("起 卦", onClick = { doCast() }, primary = true) }
         Spacer(Modifier.height(10.dp))
         Text("起卦后跳转到结果页", fontSize = Type.TINY, color = InkMuted,
@@ -421,6 +425,16 @@ private fun LiuYaoResultScreen(
             Spacer(Modifier.height(6.dp))
             Text("${r.benUpper}上 ${r.benLower}下 · ${r.palace}宫 · 变卦 ${r.bianName}",
                 fontSize = Type.CAPTION, color = InkSecondary)
+            // ★变卦醒目标注（从排盘表底部移到结果行下面）
+            if (r.yaos.any { it.moving }) {
+                Spacer(Modifier.height(8.dp))
+                Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
+                    .background(Color(0xFFDC2626).copy(alpha = 0.10f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text("变卦·${r.bianName}　${r.bianUpper}上${r.bianLower}下 · ${r.palace}宫",
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
+                }
+            }
             Spacer(Modifier.height(12.dp))
             Text("世爻 ${r.shi} · 应爻 ${r.ying} · ${r.dayStem}${r.dayBranch}日",
                 fontSize = Type.TINY, color = InkMuted)
@@ -754,7 +768,7 @@ private fun SettingsScreen(
     confirmingDelete?.let { p ->
         GlassConfirm(
             title = "删除用户", message = "确定删除「${p.nickname}」的档案？",
-            confirmText = "删除", danger = true,
+            confirmText = "删除", danger = true, singleButton = true,
             onConfirm = {
                 val next = profiles.filter { it.id != p.id }
                 persist(next)
@@ -823,11 +837,9 @@ private fun ProfileEditDialog(
             }
             Spacer(Modifier.height(20.dp))
 
-            // 取消 / 保存等宽（照抄原生 RecordEditDialog）
+            // ★去掉「取消」：与弹窗底部关闭键功能重复，关闭键二选一即可
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                // ★直接调 onDismiss，不走 LocalOverlayClose（后者在 Popup 重组后引用可能失效，导致点了没反应）
-                Box(Modifier.weight(1f)) { GlassButton("取消", onDismiss) }
-                Box(Modifier.weight(1f)) {
+                Box(Modifier.fillMaxWidth()) {
                     GlassButton("保存", onClick = {
                         onSave(profile.copy(nickname = nickname.trim(), gender = gender, birthday = birthday))
                         close()

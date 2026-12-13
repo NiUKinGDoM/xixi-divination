@@ -245,8 +245,8 @@ fun GlassDateTimePicker(
 
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Box(Modifier.weight(1f)) { GlassButton("取消", com.xixi.hiking.nativeapp.ui.LocalOverlayClose.current) }
-                Box(Modifier.weight(1f)) {
+                // ★去掉「取消」：与弹窗底部关闭键功能重复
+                Box(Modifier.fillMaxWidth()) {
                     GlassButton(
                         "确定",
                         onClick = {
@@ -474,8 +474,8 @@ fun MoodWeatherPicker(
 
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Box(Modifier.weight(1f)) { GlassButton("取消", com.xixi.hiking.nativeapp.ui.LocalOverlayClose.current) }
-                Box(Modifier.weight(1f)) {
+                // ★去掉「取消」：与弹窗底部关闭键功能重复
+                Box(Modifier.fillMaxWidth()) {
                     GlassButton("确定", onClick = { onConfirm(picked) }, primary = true)
                 }
             }

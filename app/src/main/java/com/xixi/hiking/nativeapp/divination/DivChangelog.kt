@@ -17,6 +17,14 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.5", "2026-12-13",
+            optimized = listOf(
+                "弹窗去掉与关闭键重复的「取消」按钮，只保留关闭键",
+                "摇铜钱页「重摇」移到左边、「摇爻」移到右边",
+                "变卦醒目标注移到结果页顶部卦名下方",
+                "小六壬「现在」按钮移到日期区右上角，与起卦分开"
+            )),
+
         DivVersionNote("v1.0.1.4", "2026-12-13",
             optimized = listOf(
                 "卦例存档入口移到首页（设置卡片上方），删除改为二次确认弹窗",

@@ -119,12 +119,9 @@ fun DivRecordsScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Text("确定删除这条卦例吗？删除后无法恢复。", fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
                 Spacer(Modifier.height(18.dp))
+                // ★去掉「取消」：弹窗底部已有「关闭」键，功能重复
                 Row(Modifier.fillMaxWidth()) {
-                    Box(Modifier.weight(1f)) {
-                        GlassButton("取消", onClick = { confirmDelete = null })
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth()) {
                         GlassButton("确认删除", primary = true, onClick = {
                             DivRecordStore.delete(ctx, delId)
                             records = DivRecordStore.load(ctx); confirmDelete = null; expanded = null

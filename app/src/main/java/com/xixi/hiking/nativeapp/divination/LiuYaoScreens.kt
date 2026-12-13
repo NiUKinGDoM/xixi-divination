@@ -192,15 +192,16 @@ private fun CoinTossSection(tosses: List<CoinToss>, onShake: () -> Unit, onReset
         }
         Spacer(Modifier.height(14.dp))
         Row {
-            Box(Modifier.weight(1f)) {
-                GlassButton(if (tosses.size < 6) "摇第 ${tosses.size + 1} 爻" else "已摇满六爻",
-                    onClick = onShake, primary = true, enabled = tosses.size < 6)
-            }
+            // ★重摇移到左边、摇爻移到右边（用户要求位置互换）
             if (tosses.isNotEmpty()) {
-                Spacer(Modifier.width(8.dp))
                 Box(Modifier.weight(0.5f)) {
                     GlassButton("重摇", onClick = onReset)
                 }
+                Spacer(Modifier.width(8.dp))
+            }
+            Box(Modifier.weight(1f)) {
+                GlassButton(if (tosses.size < 6) "摇第 ${tosses.size + 1} 爻" else "已摇满六爻",
+                    onClick = onShake, primary = true, enabled = tosses.size < 6)
             }
         }
     }
@@ -305,19 +306,10 @@ fun LiuYaoResultView(r: LiuYaoResult, question: String = "") {
             Text(yaoAnalysis(y, idx, r.palace), fontSize = 14.sp, color = InkSecondary,
                 lineHeight = 21.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
         }
-        // ★变卦总结：动爻全部变完得到之卦，醒目标注
-        if (r.yaos.any { it.moving }) {
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp))
-                .background(Color(0xFFDC2626).copy(alpha = 0.10f))
-                .padding(horizontal = 12.dp, vertical = 6.dp)) {
-                Text("变卦·${r.bianName}　${r.bianUpper}上${r.bianLower}下 · ${r.palace}宫",
-                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
-            }
-        }
         Spacer(Modifier.height(14.dp))
 
         // ★整体分析（卦象 / 动爻 / 世应 / 变卦走向）
+        //   变卦醒目标注已移到结果页顶部主卦卡的结果行下面
         Text("整体分析", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
         overallAnalysis(r, question).forEach { line ->
