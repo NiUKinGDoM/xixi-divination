@@ -363,9 +363,12 @@ class DivinationTest {
         assertTrue(b.year.toString().isNotBlank() && b.month.toString().isNotBlank())
         // 运势解读三句
         val lines = com.xixi.hiking.nativeapp.divination.DestinySummary.ofBaZi(b, 26)
-        assertEquals(3, lines.size)
+        assertEquals(9, lines.size)   // 八字：底色+四柱(4)+十神+五行+大运+流年
+        assertTrue(lines.all { it.basis.startsWith("【依据】") })
         val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 1, 1, 6)
-        assertEquals(3, com.xixi.hiking.nativeapp.divination.DestinySummary.ofZiWei(z, "男", 26).size)
+        val zl = com.xixi.hiking.nativeapp.divination.DestinySummary.ofZiWei(z, "男", 26)
+        assertEquals(17, zl.size)   // 紫微：命宫+身宫+局+12宫+大限+流年
+        assertTrue(zl.all { it.basis.startsWith("【依据】") })
     }
 
     @Test
@@ -383,6 +386,6 @@ class DivinationTest {
         val zpts = e.ofZiWei(za, zb)
         assertEquals(2, zpts.size)
         assertTrue(zpts.all { it.basis.startsWith("【依据】") })
-        assertEquals(3, e.summary(pts, zpts).size)
+        assertEquals(5, e.summary(pts, zpts).size)
     }
 }

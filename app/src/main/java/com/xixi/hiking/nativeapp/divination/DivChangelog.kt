@@ -17,6 +17,16 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.9", "2026-12-13",
+            fixed = listOf(
+                "修复农历年份错乱（显示0018年、紫微命盘乱）：ICU 的 YEAR 是甲子周期序号(1-60)，改用 EXTENDED_YEAR 取真实农历年",
+                "年龄统一按公历生日年计算，跨农历年不再差一岁"
+            ),
+            optimized = listOf(
+                "运势解读大幅扩充：八字9项（四柱六亲/十神/五行分布/大运/流年）、紫微17项（命身宫+十二宫逐宫+大限+流年四化），每项标注依据",
+                "合盘解读扩充为有依据的分项分析 + 5条具体总结"
+            )),
+
         DivVersionNote("v1.0.1.8", "2026-12-13",
             added = listOf(
                 "档案合盘：选两个档案看八字合婚（日柱/十神/五行/配偶星）+ 紫微宫位互参与四化飞星，每条注明传统依据",

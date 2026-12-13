@@ -21,7 +21,10 @@ object LunarCalendar {
         val cc = ChineseCalendar()
         cc.timeInMillis = cal.timeInMillis
         return Lunar(
-            year = cc.get(ChineseCalendar.YEAR),
+            // ★ICU 的 YEAR 是 60甲子周期内的序号(1~60)，不是农历公历年！
+            //   连续农历年必须用 EXTENDED_YEAR（官方文档明确）。原来取 YEAR 会得出 0018 这种年份，
+            //   导致年龄算成 2000 多岁、紫微大限乱跳。
+            year = cc.get(ChineseCalendar.EXTENDED_YEAR),
             month = cc.get(ChineseCalendar.MONTH) + 1, // ICU 月从 0 起
             day = cc.get(ChineseCalendar.DAY_OF_MONTH),
             isLeap = cc.get(ChineseCalendar.IS_LEAP_MONTH) != 0,

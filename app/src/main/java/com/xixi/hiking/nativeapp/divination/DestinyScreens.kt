@@ -124,7 +124,7 @@ private fun ZiWeiPanel(p: DivProfile) {
     val yearStem = baziYear.year.stem
     val lunarText = formatLunarBirthday("%04d-%02d-%02d".format(lunar.year, lunar.month, lunar.day))
     val c = ZiWeiEngine.cast(yearStem, lunar.month, lunar.day, p.birthHour, lunarText)
-    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - lunar.year
+    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - sy
 
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("命盘（${c.ju.name}）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -162,10 +162,14 @@ private fun DestinyLines(lines: List<DestinySummary.Line>) {
         Text("运势解读", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(10.dp))
         lines.forEach { line ->
-            Text(line.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
-            Spacer(Modifier.height(4.dp))
+            Text(line.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+            Spacer(Modifier.height(5.dp))
             Text(line.text, fontSize = 13.sp, color = InkSecondary, lineHeight = 20.sp)
-            Spacer(Modifier.height(12.dp))
+            if (line.basis.isNotBlank()) {
+                Spacer(Modifier.height(5.dp))
+                Text(line.basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
+            }
+            Spacer(Modifier.height(14.dp))
         }
         Text("传统术数娱乐参考，不构成决策依据。", fontSize = 10.sp, color = InkMuted)
     }
