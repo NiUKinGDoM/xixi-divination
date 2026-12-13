@@ -224,7 +224,7 @@ class DivinationTest {
     @Test
     fun ui_settingsPageHasThemeAndProfiles() {
         setup()
-        composeRule.onNodeWithText("设置").performClick()
+        composeRule.onNodeWithText("设置", substring = false).performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("跟随系统外观模式").fetchSemanticsNode()
         composeRule.onNodeWithText("用户档案").fetchSemanticsNode()
@@ -236,7 +236,7 @@ class DivinationTest {
     @Test
     fun ui_changelogDialogOpens() {
         setup()
-        composeRule.onNodeWithText("设置").performClick()
+        composeRule.onNodeWithText("设置", substring = false).performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("更新日志").performScrollTo().performClick()
         composeRule.waitForIdle()

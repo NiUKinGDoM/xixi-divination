@@ -104,22 +104,33 @@ fun DivRecordsScreen(onBack: () -> Unit) {
                                 GlassButton("删除", onClick = { confirmDelete = rec.id })
                             }
                         }
-                        if (confirmDelete == rec.id) {
-                            Spacer(Modifier.height(8.dp))
-                            Text("确认删除这条卦例？", fontSize = 12.sp, color = Color(0xFFDC2626))
-                            Spacer(Modifier.height(6.dp))
-                            Row {
-                                Box(Modifier.weight(1f)) { GlassButton("确认删除", onClick = {
-                                    DivRecordStore.delete(ctx, rec.id)
-                                    records = DivRecordStore.load(ctx); confirmDelete = null; expanded = null
-                                }) }
-                                Spacer(Modifier.width(8.dp))
-                                Box(Modifier.weight(1f)) { GlassButton("取消", onClick = { confirmDelete = null }) }
-                            }
-                        }
                     }
                 }
                 Spacer(Modifier.height(10.dp))
+            }
+        }
+    }
+
+    // ★二次确认弹窗（替换原来的内联确认文字，避免误触）
+    confirmDelete?.let { delId ->
+        com.xixi.hiking.nativeapp.ui.GlassOverlay(onDismiss = { confirmDelete = null }, maxWidthFraction = 0.86f, corner = 20) {
+            Column {
+                Text("删除卦例", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.height(10.dp))
+                Text("确定删除这条卦例吗？删除后无法恢复。", fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
+                Spacer(Modifier.height(18.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    Box(Modifier.weight(1f)) {
+                        GlassButton("取消", onClick = { confirmDelete = null })
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.weight(1f)) {
+                        GlassButton("确认删除", primary = true, onClick = {
+                            DivRecordStore.delete(ctx, delId)
+                            records = DivRecordStore.load(ctx); confirmDelete = null; expanded = null
+                        })
+                    }
+                }
             }
         }
     }

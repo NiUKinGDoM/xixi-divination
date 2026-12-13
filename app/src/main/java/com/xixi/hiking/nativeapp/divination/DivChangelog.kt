@@ -17,6 +17,13 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.4", "2026-12-13",
+            optimized = listOf(
+                "卦例存档入口移到首页（设置卡片上方），删除改为二次确认弹窗",
+                "问事选项框大小统一，「其他杂事」单独占整行大框",
+                "小六壬「现在」按钮移到起卦按钮正上方"
+            )),
+
         DivVersionNote("v1.0.1.3", "2026-12-13",
             added = listOf(
                 "卦例存档：排盘结果可保存，标记应验/未验、展开详情、删除（设置→关于→卦例存档）",

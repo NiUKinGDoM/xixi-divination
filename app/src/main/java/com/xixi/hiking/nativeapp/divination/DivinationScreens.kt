@@ -133,7 +133,7 @@ fun DivinationApp(
         when (page) {
             is DivPage.Result -> back(DivPage.Cast)
             is DivPage.LiuYaoResultPage -> back(DivPage.LiuYao)   // 六爻结果 → 起卦页
-            DivPage.Records -> back(DivPage.Settings)            // 卦例存档 → 设置
+            DivPage.Records -> back(DivPage.Home)                // 卦例存档 → 首页
             DivPage.Home -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackAt.longValue < 2000L) {
@@ -163,6 +163,7 @@ fun DivinationApp(
             DivPage.Home -> HomeScreen(
                 onSmallLiuRen = { go(DivPage.Cast) },
                 onLiuYao = { go(DivPage.LiuYao) },
+                onRecords = { go(DivPage.Records) },
                 onSettings = { go(DivPage.Settings) }
             )
             DivPage.Cast -> CastScreen(
@@ -183,11 +184,10 @@ fun DivinationApp(
                 onBack = { back(DivPage.LiuYao) },
                 onAgain = { go(DivPage.LiuYao) }
             )
-            DivPage.Records -> DivRecordsScreen(onBack = { back(DivPage.Settings) })
+            DivPage.Records -> DivRecordsScreen(onBack = { back(DivPage.Home) })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
-                onRecords = { go(DivPage.Records) },
                 onBack = { back(DivPage.Home) }
             )
         }
@@ -232,7 +232,10 @@ private fun SectionTitle(text: String) {
 
 // ═══ 首页 ═══
 @Composable
-private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettings: () -> Unit) {
+private fun HomeScreen(
+    onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit,
+    onRecords: () -> Unit, onSettings: () -> Unit
+) {
     val ctx = LocalContext.current
     var profile by remember { mutableStateOf(ProfileStore.current(ctx)) }
     Column(
@@ -263,6 +266,9 @@ private fun HomeScreen(onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit, onSettin
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 / 时间起卦 · 纳甲排盘",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
+        Spacer(Modifier.height(16.dp))
+        EntryCard(Icons.Filled.HistoryEdu, "卦例存档", "保存的卦例 · 应验标记 · 仅存本机",
+            if (LocalIsDark.current) Color(0xFFFCD34D) else Color(0xFFB45309), onRecords)
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.Settings, "设置", "用户档案 · 深浅色 · 更新日志",
             if (LocalIsDark.current) Color(0xFF9CA3AF) else Color(0xFF64748B), onSettings)
@@ -325,25 +331,26 @@ private fun CastScreen(onBack: () -> Unit, onResult: (LiuRenResult, String, Stri
             modifier = Modifier.fillMaxWidth()
                 .glassPanel(corner = Radii.CARD).padding(16.dp)
         ) {
-            Box(Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.BUTTON)
-                .safeClickable {
-                    val l = LunarCalendar.fromCalendar(Calendar.getInstance())
-                    month = l.month; day = l.day; shichen = l.hourIndex
-                }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Refresh, null, tint = Ink, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("现在", fontSize = Type.BODY, fontWeight = FontWeight.SemiBold, color = Ink)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
             PickerRow("农历月", "$month 月", { month = if (month <= 1) 12 else month - 1 }, { month = if (month >= 12) 1 else month + 1 })
             Spacer(Modifier.height(10.dp))
             PickerRow("农历日", "$day 日", { day = if (day <= 1) 30 else day - 1 }, { day = if (day >= 30) 1 else day + 1 })
             Spacer(Modifier.height(10.dp))
             PickerRow("时辰", LiuRenData.shichenNames[shichen] + "时", { shichen = (shichen + 11) % 12 }, { shichen = (shichen + 1) % 12 })
         }
-        Spacer(Modifier.height(22.dp))
+        // ★「现在」按钮移到起卦按钮正上方
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.BUTTON)
+            .safeClickable {
+                val l = LunarCalendar.fromCalendar(Calendar.getInstance())
+                month = l.month; day = l.day; shichen = l.hourIndex
+            }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Refresh, null, tint = Ink, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("现在", fontSize = Type.BODY, fontWeight = FontWeight.SemiBold, color = Ink)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
         Box(Modifier.fillMaxWidth()) { GlassButton("起 卦", onClick = { doCast() }, primary = true) }
         Spacer(Modifier.height(10.dp))
         Text("起卦后跳转到结果页", fontSize = Type.TINY, color = InkMuted,
@@ -624,7 +631,7 @@ private fun PalaceChip(label: String, name: String, highlight: Boolean = false) 
 @Composable
 private fun SettingsScreen(
     themeMode: String, onThemeChange: (String) -> Unit,
-    onCheckUpdate: () -> Unit, onRecords: () -> Unit, onBack: () -> Unit
+    onCheckUpdate: () -> Unit, onBack: () -> Unit
 ) {
     val ctx = LocalContext.current
     val dark = LocalIsDark.current
@@ -709,13 +716,8 @@ private fun SettingsScreen(
             }
         ) {
             SettingsItem(
-                icon = Icons.Filled.HistoryEdu,
-                title = "卦例存档", desc = "查看保存的卦例、标记应验", topGap = 0,
-                onClick = onRecords
-            )
-            SettingsItem(
                 icon = Icons.Filled.Info,
-                title = "占卜方法说明", desc = "小六壬与六爻怎么起卦、准不准、有何用", topGap = 10,
+                title = "占卜方法说明", desc = "小六壬与六爻怎么起卦、准不准、有何用", topGap = 0,
                 onClick = { showMethodInfo = true }
             )
             SettingsItem(
@@ -856,9 +858,10 @@ private fun QuestionPickerCompact(selected: String, onSelect: (String) -> Unit) 
         Text("问什么事？", fontSize = Type.LABEL, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(8.dp))
         val opts = com.xixi.hiking.nativeapp.divination.DivQuestions.ALL
-        for (i in opts.indices step 3) {
+        // 前 9 项每 3 个一行、框大小一致；末项「其他杂事」单独占整行（框更大）
+        for (i in 0 until 9 step 3) {
             Row(Modifier.fillMaxWidth()) {
-                for (j in i until minOf(i + 3, opts.size)) {
+                for (j in i until i + 3) {
                     val label = opts[j].label
                     val on = selected == label
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(Radii.BUTTON.dp))
@@ -868,11 +871,19 @@ private fun QuestionPickerCompact(selected: String, onSelect: (String) -> Unit) 
                         Text(label, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             color = if (on) AccentIndigo else InkSecondary)
                     }
-                    if (j < minOf(i + 3, opts.size) - 1) Spacer(Modifier.width(6.dp))
+                    if (j < i + 2) Spacer(Modifier.width(6.dp))
                 }
-                repeat(3 - minOf(3, opts.size - i)) { Spacer(Modifier.weight(1f)) }
             }
             Spacer(Modifier.height(6.dp))
+        }
+        val other = opts.last().label
+        val otherOn = selected == other
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radii.BUTTON.dp))
+            .liquidGlassChip(corner = Radii.BUTTON, strong = otherOn)
+            .safeClickable { onSelect(if (otherOn) "" else other) }
+            .padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(other, fontSize = 12.sp, fontWeight = if (otherOn) FontWeight.Bold else FontWeight.Normal,
+                color = if (otherOn) AccentIndigo else InkSecondary)
         }
     }
 }

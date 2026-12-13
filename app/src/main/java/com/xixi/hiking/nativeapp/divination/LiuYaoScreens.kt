@@ -124,23 +124,33 @@ private fun QuestionPicker(selected: String, onSelect: (String) -> Unit) {
         Text("选定后用神分析更精准（不选则按通用解读）", fontSize = Type.TINY, color = InkMuted)
         Spacer(Modifier.height(10.dp))
         val opts = DivQuestions.ALL
-        for (i in opts.indices step 2) {
+        // 前 9 项每 3 个一行、框大小一致；末项「其他杂事」单独占整行（框更大）
+        for (i in 0 until 9 step 3) {
             Row(Modifier.fillMaxWidth()) {
-                for (j in i until minOf(i + 2, opts.size)) {
-                    val q = opts[j]
-                    val on = selected == q.label
+                for (j in i until i + 3) {
+                    val label = opts[j].label
+                    val on = selected == label
                     Box(Modifier.weight(1f).clip(RoundedCornerShape(Radii.BUTTON.dp))
                         .liquidGlassChip(corner = Radii.BUTTON, strong = on)
-                        .safeClickable { onSelect(if (on) "" else q.label) }
-                        .padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                        Text(q.label, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        .safeClickable { onSelect(if (on) "" else label) }
+                        .padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(label, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             color = if (on) AccentIndigo else InkSecondary)
                     }
-                    if (j == i) Spacer(Modifier.width(8.dp))
+                    if (j < i + 2) Spacer(Modifier.width(6.dp))
                 }
-                if (i + 1 >= opts.size) Spacer(Modifier.weight(1f))  // 奇数个时补位
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
+        }
+        // ★「其他杂事」大框，占满整行
+        val other = opts.last().label
+        val otherOn = selected == other
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radii.BUTTON.dp))
+            .liquidGlassChip(corner = Radii.BUTTON, strong = otherOn)
+            .safeClickable { onSelect(if (otherOn) "" else other) }
+            .padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(other, fontSize = 12.sp, fontWeight = if (otherOn) FontWeight.Bold else FontWeight.Normal,
+                color = if (otherOn) AccentIndigo else InkSecondary)
         }
     }
 }
