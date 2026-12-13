@@ -20,10 +20,10 @@ export JAVA_HOME="C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12"
 
 ./gradlew compileDebugKotlin --no-daemon --console=plain    # 只编译
 ./gradlew testDebugUnitTest --tests "com.xixi.hiking.nativeapp.DivinationTest" --no-daemon  # 17 项自测
-./gradlew assembleDebug --no-daemon --console=plain         # 出包
+./gradlew assembleRelease --no-daemon --console=plain         # 出包
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`（debug 签名，可直接覆盖安装）。
+产物：`app/build/outputs/apk/release/app-release.apk`（R8 混淆 + 资源裁剪，27MB→5.6MB；用 debug 签名，可直接覆盖安装）。发版务必用 release 包，debug 包没混淆、体积大 5 倍。
 
 ## 三、版本号
 
