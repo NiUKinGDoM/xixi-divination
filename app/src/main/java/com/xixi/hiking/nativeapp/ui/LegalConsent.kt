@@ -55,9 +55,13 @@ import com.xixi.hiking.nativeapp.ui.theme.DangerRed
  * 免责声明补网页版停更说明、仓库地址改为原生版 xixi-hiking-note。
  * 经用户确认后 bump 到今天，老用户重新征求一次同意。
  *
+ * ★2026-12-13：产品线更名为「XiXiの六壬阁」，重写隐私政策与免责声明
+ * （删除徒步小记的记录/照片/云备份/官网等内容，删除全部联系方式，改为纯本地+仅检查更新联网；
+ *  免责声明改为传统术数娱乐工具口径）。经用户确认后 bump，老用户重新征求一次同意。
+ *
  * ⚠️ 规矩：每次改隐私政策/免责声明，先跟用户确认内容，再 bump 这个版本号 + 更新日期。
  */
-const val LEGAL_VERSION = "2026-12-04"
+const val LEGAL_VERSION = "2026-12-13"
 
 /**
  * 使用前确认 —— ★★2026-11-04 按 Web `showLegalConsentModal` 重做。

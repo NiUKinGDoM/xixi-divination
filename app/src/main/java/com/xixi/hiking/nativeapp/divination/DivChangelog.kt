@@ -17,6 +17,14 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.2.3", "2026-12-13",
+            optimized = listOf(
+                "全面清理徒步小记残留：移除42个无关模块（记录/计划/概览/照片/云备份/买断），安装包瘦身",
+                "重写隐私政策与免责声明为六壬阁版，删除全部联系方式，条款版本bump至2026-12-13需重新同意",
+                "删除买断/兑换码/解锁逻辑，所有功能免费；「支持作者」改为纯自愿打赏",
+                "GitHub仓库描述/topics/README/文档全面更新；移除无用权限（通知/开机启动）"
+            )),
+
         DivVersionNote("v1.0.2.2", "2026-12-13",
             optimized = listOf(
                 "出生城市改为列表点选（按地区分组，120+城市），不再手动输入",
@@ -107,7 +115,7 @@ object DivChangelog {
             optimized = listOf("启用 R8 混淆发版：安装包从 27MB 瘦身到 5.6MB，功能不变")),
 
         DivVersionNote("v1.0.1.1", "2026-12-13",
-            fixed = listOf("修复更新弹窗显示成徒步小记日志的问题（撞版本号误读内置日志），现显示本产品更新内容")),
+            fixed = listOf("修复更新弹窗显示成其他产品线日志的问题（撞版本号误读内置日志），现显示本产品更新内容")),
 
         DivVersionNote("v1.0.1.0", "2026-12-13",
             added = listOf(

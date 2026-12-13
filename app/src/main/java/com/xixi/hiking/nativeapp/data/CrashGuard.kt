@@ -164,7 +164,7 @@ object CrashGuard {
      */
     fun buildDiagnostics(ctx: Context): String {
         val sb = StringBuilder()
-        sb.appendLine("=== XiXi の徒步小记 · 诊断信息 ===")
+        sb.appendLine("=== XiXiの六壬阁 · 诊断信息 ===")
         sb.appendLine("生成时间：" + java.text.SimpleDateFormat(
             "yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()
         ).format(java.util.Date()))
@@ -182,21 +182,7 @@ object CrashGuard {
         val dm = ctx.resources.displayMetrics
         sb.appendLine("屏幕：${dm.widthPixels}×${dm.heightPixels} @" + dm.density + "x")
         sb.appendLine()
-        sb.appendLine("[安装包]")
-        sb.appendLine("签名校验：" + com.xixi.hiking.nativeapp.data.Integrity.summary(ctx))
-        sb.appendLine()
-        sb.appendLine("[数据量]")
-        try {
-            val db = com.xixi.hiking.nativeapp.ui.settings.AppDatabaseRef.get(ctx)
-            // smellscan:ok 这里整段跑在 shareDiagnostics 的后台 Thread 里，不在主线程
-            sb.appendLine("记录：" + kotlinx.coroutines.runBlocking { db.recordDao().count() } + " 条")
-            // smellscan:ok 同上，后台线程
-            sb.appendLine("照片：" + kotlinx.coroutines.runBlocking { db.photoDao().allOnce().size } + " 张")
-        } catch (e: Throwable) {
-            sb.appendLine("记录：读取失败（" + e.javaClass.simpleName + "）")
-        }
-        sb.appendLine("WebDAV：" + if (com.xixi.hiking.nativeapp.data.WebDavClient.load(ctx).configured) "已配置" else "未配置")
-        sb.appendLine("本地备份：" + com.xixi.hiking.nativeapp.data.LocalBackup.list(ctx).size + " 份")
+        sb.appendLine("[运行环境]")
         sb.appendLine("液态玻璃：" + if (com.xixi.hiking.nativeapp.ui.liquid.LiquidGlass.enabled) {
             if (com.xixi.hiking.nativeapp.ui.liquid.LiquidGlass.shaderSupported) "开启（真实折射）" else "开启（静态玻璃）"
         } else "已关闭")

@@ -210,7 +210,6 @@ private fun DocDialog(
 @Composable
 fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
-    // Web：已同意过就在最底部补一行「你已于 X 同意本政策（条款版本 Y）」
     val agreedVersion = remember {
         runCatching { Prefs.getString(ctx, Prefs.KEY_LEGAL_AGREED, "") }.getOrDefault("")
     }
@@ -221,82 +220,62 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     DocDialog("隐私政策", Icons.Filled.Security, onDismiss, maxHeightFraction = 0.86f) {
         Clause(
             Icons.Filled.Info, "适用范围与生效",
-            // ★2026-11-07 用户：「更新一下免责声明和隐私政策，匹配我现在这个版本，
-            //   删掉软件名字后的原生版，写说明的时候也别提原生版，正式改名为徒步小记」
-            //   ⇒ 应用名统一为「徒步小记」；不再出现"原生版/客户端"这类区分说法。
-            "本政策适用于「徒步小记」应用（Android 版，以下统称本应用）。本应用由 xixi 独立开发与维护" +
-                "（下称「开发者」或「我们」），属《中华人民共和国个人信息保护法》意义上的个人信息处理者，" +
-                "联系方式见第十一条。生效日期：2026-10-09；最近更新：2026-12-04。本政策随版本迭代更新；" +
-                "若变更涉及你的权利或个人信息处理方式的重大变化，我们会更新条款版本号并在应用内重新征求你的同意。"
+            "本政策适用于「XiXiの六壬阁」应用（Android 版，以下统称本应用）——一款传统术数文化娱乐工具。" +
+                "本应用由 xixi 独立开发与维护（下称「开发者」或「我们」）。生效日期：2026-12-13；" +
+                "本政策随版本迭代更新；若变更涉及你的权利或个人信息处理方式的重大变化，" +
+                "我们会更新条款版本号并在应用内重新征求你的同意。"
         )
         Clause(
             Icons.Filled.Storage, "一、数据存储位置与期限",
-            "本应用是纯本地工具：记录、计划、备注、照片全部保存在你的设备上，本应用不设账号体系，" +
-                "不收集、不上传你的个人身份信息、行为数据、设备标识与位置信息，也未接入任何统计、广告或推送 SDK。" +
-                "存储期限由你决定 —— 卸载应用或使用「抹掉所有足迹」即可清除本机全部数据。"
+            "本应用是纯本地工具：用户档案（昵称、性别、公历生日、出生时辰、出生城市）、卦例、主题偏好全部保存在你的设备上。" +
+                "本应用不设账号体系，不收集、不上传你的个人身份信息、行为数据、设备标识与位置信息，" +
+                "也未接入任何统计、广告或推送 SDK。存储期限由你决定 —— 卸载应用即可清除本机全部数据。"
         )
         Clause(
-            Icons.Filled.CloudDone, "二、云备份（可选）",
-            "仅当你主动在设置中配置 WebDAV 后，数据才会同步到你本人的网盘账号。服务器地址、账号与应用密码" +
-                "仅保存于本机，采用加密存储，任何界面均不明文展示；与网盘的通信全程 HTTPS，且在你的设备与" +
-                "网盘服务商之间直接进行 —— 本应用没有开发者服务器，数据不经过任何中转。" +
-                "备份文件中可包含一份加密后的网盘配置（便于换机一键恢复），请妥善保管备份文件，避免提供或发送给他人。"
+            Icons.Filled.Storage, "二、无云备份、无账号",
+            "本应用不提供云备份功能，数据不会同步到任何云端或第三方服务器，也不存在账号注册与登录。" +
+                "你的档案与卦例只存在于本机，请自行留意设备安全。"
         )
         Clause(
             Icons.Filled.Share, "三、信息共享、转让与公开披露",
             "本应用不会向任何第三方出售、出租、共享、转让或公开披露你的数据，也不存在与合作方共享数据的情形。" +
-                "开发者不持有你的数据，因此任何第三方（含广告商、数据服务商）均无法通过本应用获取你的记录与照片。"
+                "开发者不持有你的数据，任何第三方均无法通过本应用获取你的档案、生辰或卦例。"
         )
         Clause(
             Icons.Filled.Wifi, "四、联网行为与第三方服务",
-            "① 检查更新：应用优先请求官方网站（xixi-hiking-site.pages.dev，Cloudflare Pages）上的版本清单，" +
-                "官网不可用时才回退到 GitHub Releases 接口。两者都只查询最新版本号，仅产生常规网络请求信息" +
-                "（IP、User-Agent），不含你的记录、照片或身份信息；回退到 GitHub 时其服务器位于中国境外，" +
+            "本应用唯一的联网行为是「检查更新」：请求 GitHub Releases 接口查询最新版本号，仅产生常规网络请求信息" +
+                "（IP、User-Agent），不含你的档案、生辰、卦例或身份信息；GitHub 服务器位于中国境外，" +
                 "可能构成个人信息的跨境传输 —— 若你不希望发生该传输，可在完全离线（如飞行模式）下使用本应用，" +
-                "离线不影响记录、查看、导出等核心功能，仅无法获知是否有新版本。② 云备份：依赖你自行选择的 WebDAV 服务商（如坚果云，服务器位于中国境内），" +
-                "其数据处理行为适用该服务商的条款与政策。③ 崩溃诊断：应用异常时只在本机生成一份诊断文本" +
-                "（版本号、错误内容、时间，不含你的记录与照片），不会自动上传 —— 只有你主动点「导出诊断」" +
-                "并通过邮件、Issue 等方式发送给我们时，我们才会看到它。④ 官方网站：应用内" +
-                "「关于应用 → 官方网站」入口会调用系统浏览器打开项目官网，仅发生常规网页访问，不携带你的任何" +
-                "记录、照片或身份信息。"
+                "离线不影响排盘、查看与存档等全部核心功能，仅无法获知是否有新版本。除此之外，本应用不请求任何网络权限、" +
+                "不接入任何第三方服务。"
         )
         Clause(
             Icons.Filled.Security, "五、数据安全措施",
-            "本应用采用以下措施保护你的数据：本地数据随应用沙箱隔离；网盘凭据加密存储；Android 安装包经过签名校验，" +
-                "防止被篡改或替换安装；不申请通讯录、短信、通话记录、精确位置等与功能无关的权限。" +
-                "同时请理解：任何存储方式都无法保证绝对安全，请定期导出备份并自行妥善保存。"
+            "本地数据随应用沙箱隔离；不申请通讯录、短信、通话记录、精确位置等与功能无关的权限。" +
+                "同时请理解：任何存储方式都无法保证绝对安全，卸载应用会清除数据且无法找回。"
         )
         Clause(
             Icons.Filled.ReportProblem, "六、个人信息安全事件的通知",
-            "本应用的数据默认只存在于你自己的设备上，开发者并不持有你的记录与照片，因此不存在「服务端数据被批量获取」" +
-                "的情形。即便如此，一旦发现你的个人信息发生或可能发生泄露、篡改或丢失（例如网盘凭据在传输环节出现风险、" +
-                "安装包校验机制被绕过），我们会立即采取补救措施（如暂停相关功能、尽快发布修复版本），并通过应用内弹窗、" +
-                "更新日志与官网公告等可行方式如实告知：事件基本情况、可能造成的影响、我们已采取的措施，以及你可以采取的" +
-                "应对建议（如更换网盘应用密码）；同时依法向履行个人信息保护职责的部门报告。" +
-                "如你发现疑似安全问题，也可通过第十一条的联系方式主动告知我们。"
+            "本应用的数据默认只存在于你自己的设备上，开发者并不持有你的数据，因此不存在「服务端数据被批量获取」的情形。" +
+                "即便如此，一旦发现你的个人信息发生或可能发生泄露、篡改或丢失，我们会立即采取补救措施" +
+                "（如暂停相关功能、尽快发布修复版本），并通过应用内弹窗与更新日志如实告知事件基本情况、" +
+                "可能造成的影响、已采取的措施及你可以采取的应对建议；同时依法向履行个人信息保护职责的部门报告。"
         )
         Clause(
             Icons.Filled.Rule, "七、你的权利",
-            "查阅与更正：全部数据在应用内可见、可改；导出与迁移：随时「导出完整备份」带走记录与照片；" +
-                "删除：单条删除、批量删除、抹掉所有足迹（云端旧备份需你自行在网盘删除）；" +
-                "撤回同意：你可在「设置 → 云备份」解绑网盘账号，以撤回对云备份的授权；撤回不影响撤回前基于你的同意" +
-                "已进行的处理。上述权利均无需向开发者申请，你在应用内即可直接行使；如需协助，可通过第十一条的联系方式联系我们。"
+            "查阅与更正：全部档案与卦例在应用内可见、可改；删除：可在应用内删除档案与卦例；" +
+                "撤回同意：可停止使用并卸载本应用，本机数据随之清除。上述权利均无需向开发者申请，" +
+                "你在应用内即可直接行使。"
         )
         Clause(
             Icons.Filled.ChildCare, "八、未成年人保护",
-            "本应用不面向 14 周岁以下儿童单独提供服务。未成年人应在监护人指导下使用；户外活动请务必由成年人陪同，" +
-                "并由监护人承担相应监护责任。"
+            "本应用不面向 14 周岁以下儿童单独提供服务。未成年人应在监护人指导下使用。"
         )
         Clause(
             Icons.Filled.VpnKey, "九、权限清单与用途",
-            // ★2026-11-07 按 AndroidManifest 实际声明的权限重写（用户要求"匹配我现在这个版本"）。
-            //   旧文写的是「精确闹钟 / 开机启动 / 安装应用」—— 代码里根本没有 AlarmManager、
-            //   没有 RECEIVE_BOOT_COMPLETED，属于文案超前于实现，法务上不能这么写。
-            "本应用只申请三项权限：① 网络访问 —— 检查更新与云备份；② 网络状态 —— 判断是否离线，" +
-                "离线时自动跳过同步；③ 通知（Android 13 及以上）—— 计划与备份提醒。以上均可在系统设置中拒绝，" +
-                "拒绝仅导致对应功能不可用，不影响记录、查看与导出。另有一项「存储写入」仅针对 Android 9 及以下，" +
-                "用于把备份与分享图保存到「下载」目录。以下两项能力不需要任何授权：点按震动由系统触感接口提供；" +
-                "添加照片使用系统相册选择器 —— 你只授予选中的那几张照片，本应用无法遍历你的相册。"
+            "本应用只申请网络访问权限，用于检查更新；另有「存储写入」仅针对 Android 9 及以下，" +
+                "用于把收款码保存到相册。以上均可在系统设置中拒绝，拒绝不影响排盘、查看与存档等核心功能。" +
+                "以下能力不需要任何授权：点按震动由系统触感接口提供。"
         )
         Clause(
             Icons.Filled.Update, "十、政策更新",
@@ -305,17 +284,12 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
                 "不同意时可停止使用并卸载本应用。"
         )
         Clause(
-            Icons.Filled.Gavel, "十一、适用法律与联系方式",
-            "本应用的运营者为 xixi（GitHub：NiUKinGDoM），系本政策项下的个人信息处理者。如对本政策有疑问、意见或投诉，" +
-                "或需行使查阅、更正、删除、撤回同意等权利，可通过「关于应用 → GitHub」提交 Issue、" +
-                "发邮件至 Xixihiking@foxmail.com，或访问项目官网 xixi-hiking-site.pages.dev" +
-                "（应用内「关于应用 → 官方网站」可一键打开），我们将在合理期限内（一般不超过 15 个工作日）答复。" +
-                "本政策的订立、效力、解释与争议解决均适用中华人民共和国法律；因本政策发生争议的，双方应友好协商解决，" +
-                "协商不成的，可依法向有管辖权的人民法院提起诉讼。"
+            Icons.Filled.Gavel, "十一、适用法律",
+            "本应用的运营者为 xixi（GitHub：NiUKinGDoM）。本政策的订立、效力、解释与争议解决均适用中华人民共和国法律；" +
+                "因本政策发生争议的，双方应友好协商解决，协商不成的，可依法向有管辖权的人民法院提起诉讼。"
         )
 
         if (agreedVersion.isNotBlank()) {
-            // Web `.legal-stamp`：一行小字说明「何时同意了什么版本的条款」
             Text(
                 if (agreedAt.isNotBlank()) "你已于 ${fmtStamp(agreedAt)} 同意本政策（条款版本 $agreedVersion）"
                 else "你已同意本政策（条款版本 $agreedVersion）",
@@ -328,69 +302,63 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  免责声明（11 条 · 对齐 Web showDisclaimerModal）
+//  免责声明（11 条 · 传统术数娱乐工具）
 // ═══════════════════════════════════════════════════════════════
 
 @Composable
 fun DisclaimerDialog(onDismiss: () -> Unit) {
-    DocDialog("免责声明", Icons.Filled.Hiking, onDismiss, maxHeightFraction = 0.86f) {
+    DocDialog("免责声明", Icons.Filled.Info, onDismiss, maxHeightFraction = 0.86f) {
         Clause(
-            Icons.Filled.Hiking, "一、服务性质：记录工具，不是领队",
-            "本应用是一款个人徒步记录工具，用于记录行程、心情与照片。它不提供路线规划、导航、定位救援、天气预警、" +
-                "医疗建议或任何形式的户外安全指导，不能替代专业向导、领队、地图与救援服务 —— 它不是领队，也不是救生员。"
+            Icons.Filled.Info, "一、服务性质：文化娱乐工具，不是科学预测",
+            "本应用是一款传统术数文化娱乐工具，提供小六壬、六爻、八字、紫微斗数等传统方法的程序化排盘与解读。" +
+                "它不构成科学预测，不提供医疗、投资、法律、婚恋等重大决策依据，不能替代专业人士的意见。"
         )
         Clause(
-            Icons.Filled.FactCheck, "二、记录数据仅供参考",
-            "记录中的海拔、距离、用时、难度、天气等均由你自行填写，本应用不做测量与校验，可能存在误差；" +
-                "里程碑、统计与山册展示均基于上述自填数据推算。全部数据仅供个人回顾，不构成专业测量结果，" +
-                "不可用于测绘、赛事认证、保险理赔或任何法律用途。"
+            Icons.Filled.FactCheck, "二、结果仅供参考",
+            "排盘结果基于传统规则与固定文案库推演，未经科学实证。其中量化模型（如喜用神旺衰打分）属命理教学流派模型、" +
+                "非命理公认定理；不同流派对长生十二神顺逆、四化口诀、是否使用真太阳时等存在分歧，本应用的取舍口径已在" +
+                "「方法说明」中注明。结果仅供自我认知与传统文化娱乐参考。"
         )
         Clause(
-            Icons.Filled.Signpost, "三、请走正规路线",
-            "本应用不引导、也不建议前往未开发的野山、自然保护区或禁止进入的区域。出行请选择正规开放路线，" +
-                "遵守当地法律法规及景区、保护区管理规定，服从现场管理与警示。"
+            Icons.Filled.Rule, "三、不承诺准确",
+            "本应用不承诺任何解读结果必然应验，不对依据结果作出的决定承担责任。请把现实条件、专业意见与自己的判断放在第一位。"
         )
         Clause(
-            Icons.Filled.WbSunny, "四、出发前做好准备",
-            "请先查看天气预报与封山公告，结伴而行，带足饮水、照明与充电设备；不逞强、不夜行、不涉险，量力而行。" +
-                "本应用不具备定位与求救功能 —— 遇险请立即拨打 110、119 或当地山地救援电话，不要依赖本应用中的" +
-                "记录或坐标。户外安全永远由你本人第一位负责。"
+            Icons.Filled.Info, "四、无付费解锁",
+            "本应用所有功能完全免费，没有买断、没有解锁码、没有付费门槛。应用内「支持作者」为自愿打赏，" +
+                "打赏与否不影响任何功能。"
         )
         Clause(
             Icons.Filled.Warning, "五、风险自担",
-            "户外活动存在固有且无法完全避免的风险。你应在出行前自行评估身体状况、路线难度、天气与装备情况，" +
-                "未成年人须由监护人陪同。因你的出行行为或判断所产生的一切后果，由你自行承担。"
+            "因使用或依据本应用结果所产生的任何后果，由使用者自行承担。涉及健康、财务、法律、人身安全等事项，" +
+                "请务必咨询具备资质的专业人士。"
         )
         Clause(
             Icons.Filled.Backup, "六、数据安全与备份责任",
-            "你的数据默认仅存于本机。卸载应用、清除数据、设备损坏或丢失均可能导致数据丢失；云备份依赖你自行配置的" +
-                "第三方网盘，其可用性、容量与数据完整性由该服务商负责。请定期导出备份并妥善保存 —— " +
-                "开发者无法找回你未备份的数据。"
+            "你的数据默认仅存于本机。卸载应用、清除数据、设备损坏或丢失均可能导致数据丢失；" +
+                "本应用不提供云备份，开发者无法找回你本机丢失的数据。"
         )
         Clause(
             Icons.Filled.CloudOff, "七、第三方服务",
-            "应用内的更新检查优先依赖官方网站，官网不可用时回退 GitHub Releases；云备份依赖你选择的 WebDAV 网盘。上述服务的可用性、内容变更、服务中断或" +
-                "数据处理行为不由开发者控制，开发者不就此承担赔偿责任。"
+            "应用内「检查更新」依赖 GitHub Releases；「支持作者」的收款码由你自行通过微信或支付宝完成，" +
+                "相关支付行为适用对应平台的条款。上述服务的可用性、内容变更或数据处理行为不由开发者控制，" +
+                "开发者不就此承担赔偿责任。"
         )
         Clause(
-            Icons.Filled.Public, "八、官方渠道与内容来源",
-            "本应用的官方网站为 xixi-hiking-site.pages.dev（应用内「关于应用 → 官方网站」可一键打开），" +
-                "源码仓库为 GitHub 上的 xixi-hiking-note 项目（应用内「关于应用 → GitHub」可直达）。" +
-                "官网提供介绍、截图与下载指引，其页面内容可能滞后于实际版本；" +
-                "功能、界面与更新内容一律以你设备上实际运行的版本为准。" +
-                "网页版（xixi-hiking.pages.dev）已停止更新，仅保留给老用户继续使用；安卓请认准原生版。" +
-                "请通过上述官方渠道获取安装包，从非官方渠道下载或他人二次打包的版本，" +
-                "开发者无法保证其安全性与完整性，由此产生的后果由获取者自行承担。"
+            Icons.Filled.Public, "八、渠道与内容来源",
+            "本应用的源码仓库为 GitHub 上的 xixi-divination 项目。功能、界面与更新内容一律以你设备上实际运行的版本为准。" +
+                "请从官方渠道获取安装包；从非官方渠道下载或他人二次打包的版本，开发者无法保证其安全性与完整性，" +
+                "由此产生的后果由获取者自行承担。"
         )
         Clause(
             Icons.Filled.Balance, "九、责任限制",
             "在适用法律允许的最大范围内，开发者不对因使用或无法使用本应用所致的间接、附带或衍生损失" +
-                "（包括但不限于数据丢失、行程延误、人身或财产损害）承担赔偿责任。本条不排除或限制依法不得排除、" +
-                "限制的责任；如相关法律另有强制性规定，以该法律规定为准。"
+                "（包括但不限于数据丢失、决策失误）承担赔偿责任。本条不排除或限制依法不得排除、限制的责任；" +
+                "如相关法律另有强制性规定，以该法律规定为准。"
         )
         Clause(
             Icons.Filled.Copyright, "十、知识产权",
-            "本应用的界面设计、图标与程序代码归开发者所有；你在应用内创建的记录、备注与照片归你本人所有。" +
+            "本应用的界面设计、图标与程序代码归开发者所有；传统术数规则与文案属传统文化公共知识。" +
                 "请勿对本应用进行反向工程、二次打包或用于商业用途。"
         )
         Clause(
@@ -398,7 +366,7 @@ fun DisclaimerDialog(onDismiss: () -> Unit) {
             "本声明可能随版本更新调整，更新后在本页展示；若调整涉及你的重要权益，我们会在应用内重新征求你的同意。" +
                 "你继续使用本应用即视为接受更新后的条款，如不同意请停止使用并卸载。本声明适用中华人民共和国法律；" +
                 "因本声明或使用本应用发生争议的，双方应友好协商解决，协商不成的，可依法向有管辖权的人民法院提起诉讼。" +
-                "生效日期：2026-10-09；最近更新：2026-12-04。"
+                "生效日期：2026-12-13；最近更新：2026-12-13。"
         )
     }
 }
@@ -419,224 +387,6 @@ fun DisclaimerDialog(onDismiss: () -> Unit) {
  *   现在回到之前那版：**全部版本都在、默认只展开最新一版、历史版本点一下展开**，
  *   底部保留「关闭」。它比 Web 多的是"能翻历史"，少的是"必须滚很久"。
  */
-@Composable
-fun ChangelogDialog(
-    onDismiss: () -> Unit,
-    /**
-     * ★2026-11-12 允许注入内容（默认就是内置日志）。
-     *
-     * 为什么加：视觉基线比对如果拿**真实 changelog** 截图，
-     * 那每发一版（changelog 必然多一条）基线就会红一次 ——
-     * 一个每版都红的守卫，最后一定会被关掉。
-     * 测试里传一份固定的假数据，基线就永久稳定，
-     * 同时照样能抓到「这个弹窗的布局/字号有没有被改坏」。
-     */
-    entries: List<Pair<String, String>> = NativeChangelog
-) {
-    // 默认展开最新一版；其余折叠
-    var expanded by remember { mutableStateOf(setOf(0)) }
-    GlassOverlay(
-        onDismiss = onDismiss,
-        maxWidthFraction = 0.94f,
-        corner = 24,
-        maxHeightFraction = 0.86f
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    com.xixi.hiking.nativeapp.ui.DialogTitle(
-                        "更新日志", icon = Icons.Filled.HistoryEdu
-                    )
-                }
-                // 版本数收成一枚小胶囊，不再和标题挤在一行文字里
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-                        .padding(horizontal = 7.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        "${entries.size} 个版本",
-                        fontSize = 10.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(10.dp))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
-            )
-            Spacer(Modifier.height(4.dp))
-
-            // 高度交给外层（GlassOverlay 已有 maxHeightFraction），这里 weight(1f, fill=false)：
-            // 条目少时卡片自己缩短，条目多时才滚动。
-            Box(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                androidx.compose.foundation.lazy.LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 10.dp)
-                ) {
-                    // ★2026-11-05 气味扫描：列表项没有 key，展开/收起某个版本后再刷新，
-                    //   "展开的那一项"会按位置错到别的版本上。key 用版本号最稳（唯一）。
-                    itemsIndexed(entries, key = { _, item -> item.first }) { idx, item ->
-                        if (idx > 0) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 6.dp)
-                                    .height(1.dp)
-                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
-                            )
-                        }
-                        val body = parseChangelogBody(item.second)
-                        val open = expanded.contains(idx)
-                        VersionBlock(
-                            version = item.first,
-                            items = if (open) body else emptyList(),
-                            latest = idx == 0,
-                            collapsedCount = if (open) null else body.count { !it.header },
-                            onToggle = {
-                                expanded = if (open) expanded - idx else expanded + idx
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * 一个版本块。
- * [collapsedCount] 不为空表示**折叠态**：只显示版本号 + 「N 项」+ 箭头，点整行展开。
- */
-@Composable
-private fun VersionBlock(
-    version: String,
-    items: List<ChangelogLine>,
-    latest: Boolean,
-    collapsedCount: Int? = null,
-    onToggle: (() -> Unit)? = null
-) {
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            modifier = if (onToggle != null) {
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .safeClickable(onClick = onToggle)
-            } else Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                version,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            if (latest) {
-                Spacer(Modifier.width(7.dp))
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                        .padding(horizontal = 6.dp, vertical = 1.dp)
-                ) {
-                    Text(
-                        "最新",
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-            if (collapsedCount != null) {
-                Text(
-                    "$collapsedCount 项",
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                )
-                Spacer(Modifier.width(3.dp))
-                Icon(
-                    Icons.Filled.ExpandMore, null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-        if (items.isNotEmpty()) Spacer(Modifier.height(5.dp))
-        items.forEach { line ->
-            if (line.header) {
-                // 分组小标题（【新增】/【优化】/【修复】）：不带圆点，小一号、主色、上面留一点空
-                Text(
-                    line.text,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
-                )
-            } else {
-                Row(Modifier.fillMaxWidth().padding(bottom = 3.dp)) {
-                    // 圆点用画的，不用「·」字符 —— 字符在不同字体里大小/基线都不一样
-                    Box(
-                        Modifier
-                            .padding(top = 6.dp, end = 7.dp)
-                            .size(3.5.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f))
-                    )
-                    Text(
-                        line.text,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * 把一段更新说明拆成「分组标题 + 条目」。
- *
- * ★2026-11-05 重写（用户：「更新说明太粗略，对齐网页端的格式」）：
- *   网页版的写法是 `【新增】` / `【优化】` / `【修复】` 分组，下面跟 `- 条目`。
- *   上一版解析器**把【】标题直接丢掉**，于是详细条目全挤成一片 bullet，
- *   看不出"这条是新增还是修复"。现在标题保留下来单独渲染成小标题。
- */
-internal data class ChangelogLine(val text: String, val header: Boolean = false)
-
-private fun parseChangelogBody(body: String): List<ChangelogLine> =
-    body.split("\n")
-        .asSequence()
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && !it.startsWith("Made by") }
-        .flatMap { line ->
-            if (line.startsWith("【")) {
-                // 【新增】/【优化】/【修复】/【已知问题】
-                sequenceOf(ChangelogLine(line.trim('[', ']'), header = true))
-            } else {
-                line.removePrefix("- ")
-                    .split(Regex("(?=\\d+[.、]\\s)"))
-                    .asSequence()
-                    .map { seg ->
-                        ChangelogLine(
-                            seg.trim()
-                                .removePrefix("- ")
-                                .replace(Regex("^\\d+[.、]\\s*"), "")
-                                .replace("**", "")
-                                .trim()
-                        )
-                    }
-            }
-        }
-        .filter { it.header || it.text.isNotBlank() }
-        .toList()
-
 // ═══════════════════════════════════════════════════════════════
 //  支持作者（Web 两步：渠道 → 收款码 + 保存到相册）
 // ═══════════════════════════════════════════════════════════════
@@ -667,13 +417,10 @@ fun SupportDialog(onDismiss: () -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             if (step == 0) {
-                // ★2026-12-08 用户定：未解锁给付款指引；已解锁给感谢词 + 欢迎继续赞助
-                val bought = com.xixi.hiking.nativeapp.data.Premium.unlocked
+                // ★用户定：全部功能免费、无买断无解锁；这里只是自愿打赏
                 Text(
-                    if (!bought)
-                        "买断价 ¥9.90，一次付款永久解锁。\n添加 QQ：614330725 后发送付款凭证截图，获取 12 位解锁兑换码。\n收到后在「设置 → 兑换码」里激活。"
-                    else
-                        "感谢你买断支持，所有功能已解锁。\n如果还想赞助，欢迎继续扫码支持，谢谢你的鼓励！",
+                    "XiXiの六壬阁所有功能完全免费，没有买断、没有解锁码。\n" +
+                    "如果这个工具帮到了你，欢迎自愿打赏支持，谢谢你的鼓励！",
                     fontSize = 13.sp, lineHeight = 21.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )

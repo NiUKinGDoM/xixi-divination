@@ -19,12 +19,12 @@ import java.io.File
  *   ③ 灯箱的「保存」（它自己有一套，行为一致，暂不动）
  *
  * 为什么走 MediaStore 而不是直接写文件：Android 10+ 公共目录受分区存储限制，
- * MediaStore.insert 会替我们拿到合法的 Uri 并自动归到 Pictures/XiXi徒步 下，
+ * MediaStore.insert 会替我们拿到合法的 Uri 并自动归到 Pictures/XiXi六壬阁 下，
  * 用户打开相册就能看到，不需要任何存储权限。
  */
 object GallerySaver {
 
-    private const val ALBUM = "XiXi徒步"
+    private const val ALBUM = "XiXi六壬阁"
 
     /** 存一张 Bitmap（JPEG，质量 92） */
     fun saveBitmap(ctx: Context, bmp: Bitmap, baseName: String): Boolean {

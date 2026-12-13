@@ -55,10 +55,7 @@ REQUIRED_RES = [
 
 # ── 必须保持原名的类（改了名运行时找不到）──
 REQUIRED_CLASSES = [
-    "com.xixi.hiking.nativeapp.data.AppDatabase_Impl",  # Room 反射按名字加载
-    "com.xixi.hiking.nativeapp.MainActivity",           # 清单声明
-    "com.xixi.hiking.nativeapp.data.RecordEntity",      # Room 实体
-    "com.xixi.hiking.nativeapp.data.PlannedTripEntity",
+    "com.xixi.hiking.nativeapp.MainActivity",           # 清单声明，必须保名
 ]
 
 OK, BAD = "✓", "✗"

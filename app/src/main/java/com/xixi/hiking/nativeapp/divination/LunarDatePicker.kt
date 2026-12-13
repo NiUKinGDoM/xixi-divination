@@ -62,7 +62,7 @@ fun LunarDatePicker(
             Text("选择农历生日", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(4.dp))
-            Text("仅作档案记录，不参与起卦", fontSize = 11.sp,
+            Text("小六壬、六爻不依赖生辰；八字紫微请用公历生日+时辰", fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
 

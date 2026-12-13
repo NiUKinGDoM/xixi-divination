@@ -291,7 +291,7 @@ private fun HomeScreen(
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 / 时间起卦 · 纳甲排盘",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
         Spacer(Modifier.height(16.dp))
-        EntryCard(Icons.Filled.Public, "八字 · 紫微运势", "按生辰排盘 · 大运流年 · 需填公历生日",
+        EntryCard(Icons.Filled.Public, "八字 · 紫微运势", "完整命盘 · 喜用神 · 真太阳时 · 近七天运势",
             if (LocalIsDark.current) Color(0xFFC4B5FD) else Color(0xFF7C3AED), onDestiny)
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.Favorite, "档案合盘", "两人八字合婚 + 紫微宫位互参",
@@ -712,7 +712,7 @@ private fun SettingsScreen(
 
         // ★用户档案放最上面（用户要求：先管人，再管外观）
         SettingsGroup(title = "用户档案", icon = Icons.Filled.Person) {
-            Text("小六壬按问事当时的时间起卦，与生辰无关；生辰仅作档案记录。",
+            Text("档案生辰供八字/紫微排盘与合盘使用；小六壬、六爻按问事当时起卦，与生辰无关。",
                 fontSize = Type.TINY, color = InkMuted, lineHeight = 18.sp)
             Spacer(Modifier.height(8.dp))
             profiles.forEach { p ->

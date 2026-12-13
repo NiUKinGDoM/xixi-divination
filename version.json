@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.2.2",
-  "version": "1.0.2.2",
-  "apk": "xixi-divination-1.0.2.2.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.2/xixi-divination-1.0.2.2.apk",
-  "notes": "【优化】\n- 出生城市改为列表点选（按地区分组，120+城市），不再手动输入\n- 补全陕西全部10地市（延安/渭南/铜川/榆林/汉中/安康/商洛等），经度取市区代表点并交叉核对\n- 钟点与城市均标注可选；未收录城市不猜测不校正\n",
-  "published": "2026-12-13T18:16:28+08:00"
+  "tag": "v1.0.2.3",
+  "version": "1.0.2.3",
+  "apk": "xixi-divination-1.0.2.3.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.3/xixi-divination-1.0.2.3.apk",
+  "notes": "【优化】\n- 全面清理徒步小记残留：移除42个无关模块（记录/计划/概览/照片/云备份/买断），安装包瘦身\n- 重写隐私政策与免责声明为六壬阁版，删除全部联系方式，条款版本bump至2026-12-13需重新同意\n- 删除买断/兑换码/解锁逻辑，所有功能免费；「支持作者」改为纯自愿打赏\n- GitHub仓库描述/topics/README/文档全面更新；移除无用权限（通知/开机启动）\n",
+  "published": "2026-12-13T23:47:36+08:00"
 }
