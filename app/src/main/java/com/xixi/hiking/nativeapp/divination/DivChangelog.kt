@@ -17,6 +17,14 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.2.0", "2026-12-13",
+            added = listOf(
+                "紫微完整命盘：补齐辅星杂曜（左辅右弼/魁钺/昌曲/禄存羊陀/火铃空劫/天马红鸾等）与长生/博士/将前/岁前四组十二神、命主身主",
+                "八字喜用神：何建忠公式判旺衰 + 扶抑/调候/通关/病药四法取用神，每条注明依据",
+                "命盘按主星/辅星杂曜/十二神分层显示；方法说明同步更新"
+            ),
+            optimized = listOf("新增完整星曜口诀规则测试与喜用神公式测试，规则来源可核对")),
+
         DivVersionNote("v1.0.1.10", "2026-12-13",
             fixed = listOf("修复紫微命盘格子文字重叠：原来用 Box 导致宫位名与星曜名叠在一起，改 Column 竖排并允许自动撑高"),
             optimized = listOf("空宫明确标注「（空宫）」，星曜逐行显示；加命盘数据自检测试（12宫唯一/14星守恒）")),

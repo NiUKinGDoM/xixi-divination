@@ -108,6 +108,28 @@ private fun BaZiPanel(p: DivProfile) {
         Text("大运 ${b.yunDirection} · 约 ${b.startAge} 岁起运", fontSize = 12.sp, color = InkSecondary)
     }
     Spacer(Modifier.height(14.dp))
+    // ★喜用神精确判定（何氏公式 + 扶抑/调候/通关/病药四法）
+    val ys = runCatching { BaZiYongShen.judge(b) }.getOrNull()
+    if (ys != null) {
+        Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
+            Text("喜用神（${ys.strength}）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(4.dp))
+            Text("用神【${ys.yongShen}】 · 喜神【${ys.xiShen}】 · 忌神【${ys.jiShen}】",
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+            Spacer(Modifier.height(10.dp))
+            ys.points.forEach { pt ->
+                Text(pt.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.height(3.dp))
+                Text(pt.text, fontSize = 12.sp, color = InkSecondary, lineHeight = 18.sp)
+                Spacer(Modifier.height(2.dp))
+                Text(pt.basis, fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
+                Spacer(Modifier.height(9.dp))
+            }
+            Text("量化为流派模型（《子平真诠》《穷通宝鉴》等），传统术数娱乐参考。",
+                fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
+        }
+        Spacer(Modifier.height(14.dp))
+    }
     DestinyLines(DestinySummary.ofBaZi(b, age))
 }
 
@@ -125,41 +147,60 @@ private fun ZiWeiPanel(p: DivProfile) {
     val lunarText = formatLunarBirthday("%04d-%02d-%02d".format(lunar.year, lunar.month, lunar.day))
     val c = ZiWeiEngine.cast(yearStem, lunar.month, lunar.day, p.birthHour, lunarText)
     val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - sy
+    // ★完整星曜：辅星杂曜 + 四组十二神（按《全书》安星诀，已用公开口诀逐项验证）
+    val full = runCatching {
+        ZiWeiFullStars.cast(c, yearStem, baziYear.year.branch, lunar.month, lunar.day, p.birthHour, p.gender)
+    }.getOrNull()
+    val hua = ZiWeiEngine.siHua(c.yearStem)
 
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("命盘（${c.ju.name}）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
-        Text("命宫 ${c.mingBranch} · 身宫 ${c.shenBranch} · 紫微 ${c.ziWeiBranch} · 天府 ${c.tianFuBranch}",
+        Text("命宫 ${c.mingBranch} · 身宫 ${c.shenBranch} · 命主${full?.mingZhu ?: "—"} · 身主${full?.shenZhu ?: "—"}",
             fontSize = 11.sp, color = InkMuted)
         Spacer(Modifier.height(12.dp))
-        // 十二宫格（3列×4行）
+        // 十二宫格（3列×4行，子..亥顺序）；主星/辅星杂曜/十二神分层显示
         for (row in 0..3) {
             Row(Modifier.fillMaxWidth()) {
                 for (col in 0..2) {
-                    val palace = c.palaces[row * 3 + col]  // 子..亥 顺序
-                    // ★原来是 Box：多个 Text 默认重叠堆在左上角，宫位名和星曜名互相盖住！
-                    //   改 Column 竖排；heightIn(min) 让多星宫自动撑开，不被固定高度裁掉。
-                    Column(Modifier.weight(1f).heightIn(min = 76.dp).padding(3.dp)
+                    val palace = c.palaces[row * 3 + col]
+                    val minor = full?.stars?.get(palace.branch).orEmpty()
+                    Column(Modifier.weight(1f).heightIn(min = 96.dp).padding(3.dp)
                         .clip(RoundedCornerShape(Radii.INPUT.dp)).glassPanel(corner = Radii.INPUT)
-                        .padding(horizontal = 6.dp, vertical = 7.dp)) {
-                        Text("${palace.branch}·${palace.name}", fontSize = 9.sp, color = InkMuted,
-                            maxLines = 1)
-                        Spacer(Modifier.height(4.dp))
-                        if (palace.stars.isEmpty()) {
-                            Text("（空宫）", fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
-                        } else {
-                            palace.stars.take(4).forEach { star ->
-                                Text(star, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                    color = AccentIndigo, lineHeight = 13.sp, maxLines = 1)
-                            }
+                        .padding(horizontal = 5.dp, vertical = 6.dp)) {
+                        Text("${palace.branch}·${palace.name}", fontSize = 9.sp, color = InkMuted, maxLines = 1)
+                        Spacer(Modifier.height(3.dp))
+                        // 主星（蓝）
+                        palace.stars.forEach { star ->
+                            val h = hua[star]
+                            Text(star + if (h != null) " $h" else "", fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold, color = AccentIndigo,
+                                lineHeight = 12.sp, maxLines = 1)
+                        }
+                        // 辅星杂曜（灰，逗号连排可换行）
+                        if (minor.isNotEmpty()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(minor.joinToString(" "), fontSize = 8.sp, color = InkSecondary,
+                                lineHeight = 10.sp)
+                        }
+                        // 十二神（浅灰，四组缩写）
+                        if (full != null) {
+                            Spacer(Modifier.height(2.dp))
+                            val gods = listOf(
+                                full.changSheng[palace.branch], full.boShi[palace.branch],
+                                full.jiangQian[palace.branch], full.suiQian[palace.branch]
+                            ).joinToString("/")
+                            Text(gods, fontSize = 7.sp, color = InkMuted, lineHeight = 9.sp, maxLines = 2)
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        val hua = ZiWeiEngine.siHua(c.yearStem)
         Text("四化：${hua.entries.joinToString("、") { "${it.key}${it.value}" }}", fontSize = 11.sp, color = InkSecondary)
+        Spacer(Modifier.height(4.dp))
+        Text("含十四主星 + 辅星杂曜 + 长生/博士/将前/岁前四组十二神（依《紫微斗数全书》安星诀）",
+            fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
     }
     Spacer(Modifier.height(14.dp))
     DestinyLines(DestinySummary.ofZiWei(c, p.gender, age))

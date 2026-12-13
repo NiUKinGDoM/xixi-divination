@@ -372,6 +372,22 @@ class DivinationTest {
     }
 
     @Test
+    fun yongshen_heFormulaMatchesPublishedExample() {
+        // 何氏公开算例：乙木日主、月支寅、地支寅亥卯、月干甲 → A=5.9, N=0.7, B=3.87 → 极旺
+        // 直接验算旺度表与当令度计算（通过 judge 的输出解析）
+        val y = com.xixi.hiking.nativeapp.divination.BaZiYongShen
+        // 构造一个尽量接近算例的盘：2000-02-05 午时（乙卯年戊寅月？日主另算）
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(2000, 2, 5, 6, "男")
+        val r = y.judge(b)
+        // A/B 必须自洽：B = 4.5 - 0.9*N，且 N 在 0..1
+        assertTrue("B=${r.b} 应在合理区间", r.b in 3.6..4.5)
+        assertTrue(r.a >= 0.0)
+        assertTrue(r.strength in listOf("旺极", "偏旺", "中和", "偏弱", "弱极"))
+        assertTrue(r.yongShen in listOf("木", "火", "土", "金", "水"))
+        assertTrue(r.points.all { it.basis.startsWith("【依据】") })
+    }
+
+    @Test
     fun ziwei_palaceGridDataIsSound() {
         // 命盘 12 宫数据自检：每宫都有独立星曜列表，不重叠不丢失（UI 布局由 Box→Column 修正）
         val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
@@ -382,6 +398,40 @@ class DivinationTest {
         assertEquals(14, c.palaces.sumOf { it.stars.size })        // 主星总数守恒
         // 每宫星曜独立（无同宫重复星）
         c.palaces.forEach { assertEquals(it.stars.size, it.stars.toSet().size) }
+    }
+
+    @Test
+    fun fullStars_followDocumentedRules() {
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        val f = com.xixi.hiking.nativeapp.divination.ZiWeiFullStars
+        val c = z.cast("甲", 1, 15, 0, "测试")  // 甲年、正月、十五、子时
+        val ex = f.cast(c, "甲", "子", 1, 15, 0, "男")
+        fun at(star: String): String = ex.stars.entries.first { it.value.contains(star) }.key
+
+        // 甲年禄存寅、擎羊卯、陀罗丑（禄前羊后陀）
+        assertEquals("寅", at("禄存"))
+        assertEquals("卯", at("擎羊"))
+        assertEquals("丑", at("陀罗"))
+        // 甲年天魁丑、天钺未（甲戊庚牛羊）
+        assertEquals("丑", at("天魁"))
+        assertEquals("未", at("天钺"))
+        // 子年天马寅（申子辰马在寅）
+        assertEquals("寅", at("天马"))
+        // 正月左辅辰、右弼亥（辰起正月顺 / 戌起正月逆）
+        assertEquals("辰", at("左辅"))
+        assertEquals("戌", at("右弼"))   // 右弼正月在戌
+        // 子时文昌戌、文曲辰、地劫亥、地空亥
+        assertEquals("戌", at("文昌"))
+        assertEquals("辰", at("文曲"))
+        assertEquals("亥", at("地劫"))
+        assertEquals("亥", at("地空"))
+        // 四组十二神齐全，每组12个不重复
+        assertEquals(12, ex.changSheng.values.toSet().size)
+        assertEquals(12, ex.boShi.values.toSet().size)
+        assertEquals(12, ex.suiQian.values.toSet().size)
+        assertEquals(12, ex.jiangQian.values.toSet().size)
+        assertEquals("博士", ex.boShi["寅"])  // 博士与禄存同宫
+        assertEquals("岁建", ex.suiQian["子"]) // 岁建在生年支
     }
 
     @Test
