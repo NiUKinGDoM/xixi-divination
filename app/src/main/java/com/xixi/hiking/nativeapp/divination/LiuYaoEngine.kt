@@ -31,7 +31,9 @@ data class Yao(
     val liuQin: String,
     val liuShen: String,
     val isShi: Boolean,
-    val isYing: Boolean
+    val isYing: Boolean,
+    val bianBranch: String = "",     // 动爻变后地支（变卦纳甲），静爻为空
+    val bianLiuQin: String = ""      // 动爻变后六亲（如妻财化官鬼），静爻为空
 )
 
 /** 排盘结果 */
@@ -83,8 +85,11 @@ object LiuYaoEngine {
         val bianLines = lines.mapIndexed { i, v -> if (tosses[i].moving) 1 - v else v }
         val (bLow, bUp) = split(bianLines)
 
-        // 纳甲地支（本卦）
+        // 纳甲地支（本卦 / 变卦）
         val branches = BaGua.branches(lowerTrig, upperTrig)
+        val bianLowerTrig = BaGua.all.first { it.name == bLow }
+        val bianUpperTrig = BaGua.all.first { it.name == bUp }
+        val bianBranches = BaGua.branches(bianLowerTrig, bianUpperTrig)
         val shen = liuShen(dayStem)
         val myElement = info.palace
 
@@ -95,7 +100,10 @@ object LiuYaoEngine {
                 liuQin = liuQin(myElement, branches[i]),
                 liuShen = shen[i],
                 isShi = (i + 1) == info.shi,
-                isYing = (i + 1) == info.ying
+                isYing = (i + 1) == info.ying,
+                // 只有动爻的变卦爻支才有意义（静爻变卦与本卦同位同支）
+                bianBranch = if (t.moving) bianBranches[i] else "",
+                bianLiuQin = if (t.moving) liuQin(myElement, bianBranches[i]) else ""
             )
         }
 
