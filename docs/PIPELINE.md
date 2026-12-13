@@ -10,7 +10,7 @@
 
 ```
 改代码 → 改 val vc（升版）+ DivChangelog 加条目
-       → ./gradlew assembleDebug testDebugUnitTest
+       → ./gradlew assembleRelease testDebugUnitTest
        → python tools/publish.py --dry-run（确认版本/日志）
        → python tools/publish.py（一条命令发完）
 ```
@@ -52,7 +52,7 @@ cd "C:/Users/NIU-XC/Desktop/buddy/2026-12-13-03-42-25/liuyao-app"
 
 # 1) 改 vc + DivChangelog 后，编译并跑 17 项自测
 export JAVA_HOME="C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12"
-./gradlew assembleDebug testDebugUnitTest --tests "com.xixi.hiking.nativeapp.DivinationTest" --no-daemon
+./gradlew assembleRelease testDebugUnitTest --tests "com.xixi.hiking.nativeapp.DivinationTest" --no-daemon
 
 # 2) 预演：确认版本、资产名、notes 正确
 python tools/publish.py --dry-run
