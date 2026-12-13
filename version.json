@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.2.0",
-  "version": "1.0.2.0",
-  "apk": "xixi-divination-1.0.2.0.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.0/xixi-divination-1.0.2.0.apk",
-  "notes": "【新增】\n- 紫微完整命盘：补齐辅星杂曜（左辅右弼/魁钺/昌曲/禄存羊陀/火铃空劫/天马红鸾等）与长生/博士/将前/岁前四组十二神、命主身主\n- 八字喜用神：何建忠公式判旺衰 + 扶抑/调候/通关/病药四法取用神，每条注明依据\n- 命盘按主星/辅星杂曜/十二神分层显示；方法说明同步更新\n【优化】\n- 新增完整星曜口诀规则测试与喜用神公式测试，规则来源可核对\n",
-  "published": "2026-12-13T17:30:05+08:00"
+  "tag": "v1.0.2.1",
+  "version": "1.0.2.1",
+  "apk": "xixi-divination-1.0.2.1.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.1/xixi-divination-1.0.2.1.apk",
+  "notes": "【新增】\n- 真太阳时校正：档案填出生钟点+城市后，按经度差与均时差校正时辰再排八字紫微，跨时辰会明确提示\n- 八字/紫微综合总结（各5条带依据）：命格/用神/大运/流年/给你的话\n- 近七天运势：按流日干支十神与日支生克，逐日给倾向\n【优化】\n- 内置40+城市经度表；老档案未填时标注「未校正真太阳时」不静默处理\n",
+  "published": "2026-12-13T17:50:13+08:00"
 }

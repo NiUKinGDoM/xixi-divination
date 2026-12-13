@@ -729,7 +729,8 @@ private fun SettingsScreen(
                             }.getOrDefault(p.birthday)
                             "${p.birthday}（农历$lunar）"
                         } else "农历${formatLunarBirthday(p.birthday)}（旧，重选公历）" +
-                        if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰",
+                        if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰" +
+                        if (p.birthCity.isNotBlank() && p.birthMinute >= 0) " · ${p.birthCity}" else "",
                     titleSuffix = if (p.id == currentId) "当前" else null,
                     topGap = 8,
                     onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
@@ -846,6 +847,11 @@ private fun ProfileEditDialog(
     // ★修 bug：birthday 必须是 var，选完农历日期要写回这里才能回显+保存
     var birthday by remember { mutableStateOf(profile.birthday) }
     var birthHour by remember { mutableStateOf(profile.birthHour) }  // ★时辰
+    // ★真太阳时：出生钟点 HH:MM + 城市（经度表匹配）
+    var clockText by remember {
+        mutableStateOf(if (profile.birthMinute >= 0) "%02d:%02d".format(profile.birthMinute/60, profile.birthMinute%60) else "")
+    }
+    var birthCity by remember { mutableStateOf(profile.birthCity) }
     var showPicker by remember { mutableStateOf(false) }
     val close = LocalOverlayClose.current
 
@@ -923,14 +929,38 @@ private fun ProfileEditDialog(
                 }
                 Spacer(Modifier.height(6.dp))
             }
+            Spacer(Modifier.height(12.dp))
+
+            // ★真太阳时（可选）：填出生钟点与城市才做经度/均时差校正；不填则按选定时辰排
+            Text("真太阳时校正（选填，需钟点+城市）", fontSize = Type.TINY, color = InkMuted)
+            Spacer(Modifier.height(6.dp))
+            Text("出生钟点（24小时制，如 11:35）", fontSize = Type.LABEL, color = InkSecondary)
+            Spacer(Modifier.height(5.dp))
+            GlassTextField(clockText, { clockText = it }, "如 11:35", singleLine = true)
+            Spacer(Modifier.height(8.dp))
+            Text("出生城市（用于经度校正，如 西安）", fontSize = Type.LABEL, color = InkSecondary)
+            Spacer(Modifier.height(5.dp))
+            GlassTextField(birthCity, { birthCity = it }, "如 西安 / 北京", singleLine = true)
+            Spacer(Modifier.height(4.dp))
+            val cityOk = birthCity.isBlank() || TrueSolarTime.CITY_LONGITUDE.containsKey(birthCity.trim())
+            Text(if (cityOk) "支持城市：西安/北京/上海/成都/乌鲁木齐/台北/香港等（完整表见方法说明）"
+                 else "⚠ 城市不在经度表，将不校正；可用表中城市名",
+                fontSize = 10.sp, color = if (cityOk) InkMuted else Color(0xFFDC2626), lineHeight = 14.sp)
             Spacer(Modifier.height(14.dp))
 
             // ★去掉「取消」：与弹窗底部关闭键功能重复，关闭键二选一即可
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Box(Modifier.fillMaxWidth()) {
                     GlassButton("保存", onClick = {
+                        // 解析钟点 HH:MM → 分钟；格式不对则视为未填
+                        val cp = clockText.trim().split(":")
+                        val minute = if (cp.size == 2) {
+                            val h0 = cp[0].toIntOrNull(); val m0 = cp[1].toIntOrNull()
+                            if (h0 != null && m0 != null && h0 in 0..23 && m0 in 0..59) h0 * 60 + m0 else -1
+                        } else -1
                         onSave(profile.copy(nickname = nickname.trim(), gender = gender,
-                            birthday = birthday, birthHour = birthHour, birthdayIsSolar = true))
+                            birthday = birthday, birthHour = birthHour, birthdayIsSolar = true,
+                            birthMinute = minute, birthCity = birthCity.trim()))
                         close()
                     }, primary = true)
                 }
@@ -1043,7 +1073,7 @@ private fun MethodInfoDialog(onDismiss: () -> Unit) {
                     "准确性：命宫定位、紫微落宫已用公开案例逐项验证（正月子时命宫在寅、紫微7组补数案例）；辅星杂曜按口诀实现并用禄存/羊陀/魁钺/昌曲/左辅右弼等公开口诀逐项校验；十二神每组12宫不重复。★流派差异：长生十二神采「阳男阴女顺、阴男阳女逆」现代通行口径，四化采南派口诀，与个别软件可能有出入。术数不作科学断言。",
                     "作用：看命宫主星性格、辅星杂曜与十二神的补充、大限重心与流年四化，适合自我认知与阶段性复盘——仍是传统文化娱乐参考。")
                 Spacer(Modifier.height(12.dp))
-                Text("共同说明：小六壬按问事当时起卦、六爻按摇卦时空装卦（不依赖生辰）；八字与紫微用档案公历生日+时辰排盘，性别用于定大运顺逆与大限方向。所有结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
+                Text("共同说明：小六壬按问事当时起卦、六爻按摇卦时空装卦（不依赖生辰）；八字与紫微用档案公历生日+时辰排盘，性别用于定大运顺逆与大限方向。★真太阳时：档案填了出生钟点与城市后，按「钟表时间+(经度−120°)×4分+均时差(±16分)」校正时辰再排盘；1986-1991夏令时出生者先减1小时；未填则标注「未校正真太阳时」，不静默处理。术数界对是否必须用真太阳时有流派分歧，本程序把选择权给你。近七天运势按流日干支十神与日支生克推演，只给倾向。所有结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
                     fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
             }
             Spacer(Modifier.height(16.dp))

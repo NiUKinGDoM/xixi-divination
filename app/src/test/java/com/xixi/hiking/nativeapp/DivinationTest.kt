@@ -401,6 +401,57 @@ class DivinationTest {
     }
 
     @Test
+    fun conclusion_andSevenDaysAreComplete() {
+        val c = com.xixi.hiking.nativeapp.divination.DestinyConclusion
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(2000, 2, 5, 6, "男")
+        val ys = com.xixi.hiking.nativeapp.divination.BaZiYongShen.judge(b)
+        val bz = c.ofBaZi(b, ys, 26)
+        assertEquals(5, bz.size)
+        assertTrue(bz.all { it.basis.startsWith("【依据】") && it.text.isNotBlank() })
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 1, 15, 6)
+        val zw = c.ofZiWei(z, "男", 26)
+        assertEquals(5, zw.size)
+        assertTrue(zw.all { it.basis.startsWith("【依据】") && it.text.isNotBlank() })
+        // 近七天：今天+6天，每天有干支与解读
+        val days = c.sevenDays(b)
+        assertEquals(7, days.size)
+        assertEquals("今天", days.first().weekday)
+        assertTrue(days.all { it.ganzhi.length == 2 && it.text.isNotBlank() && it.level in listOf("顺","平","紧") })
+    }
+
+    @Test
+    fun trueSolarTime_matchesPublishedAnchors() {
+        val t = com.xixi.hiking.nativeapp.divination.TrueSolarTime
+        // NOAA 均时差公开锚点（正午12:00取值）：2月中≈−14分、11月初≈+16分、4月中≈0
+        val feb = t.equationOfTime(2024, 2, 11, 720)
+        val nov = t.equationOfTime(2024, 11, 3, 720)
+        val apr = t.equationOfTime(2024, 4, 15, 720)
+        assertTrue("2月均时差 feb=$feb 应在 -18..-10", feb in -18.0..-10.0)
+        assertTrue("11月均时差 nov=$nov 应在 12..20", nov in 12.0..20.0)
+        assertTrue("4月均时差 apr=$apr 应在 -3..3", apr in -3.0..3.0)
+
+        // 时辰切分：23:00=子、01:00=丑、12:00=午
+        assertEquals(0, t.hourToShichen(23 * 60))
+        assertEquals(1, t.hourToShichen(60))
+        assertEquals(6, t.hourToShichen(12 * 60))
+    }
+
+    @Test
+    fun trueSolarTime_crossesShichenForWestCity() {
+        val t = com.xixi.hiking.nativeapp.divination.TrueSolarTime
+        // 乌鲁木齐(87.6°E) 钟表12:00 → 经度修正约-130分 → 真太阳时约9:56 → 巳时
+        val r = t.correct(2024, 4, 15, 720, "乌鲁木齐")
+        assertTrue(r.corrected)
+        assertTrue(r.longitudeMinutes < -120)
+        assertEquals(5, r.solarHourIdx)   // 巳时
+        assertEquals(6, r.originalHourIdx) // 午时
+        assertTrue(r.changed)
+        // 未填城市 → 不校正
+        val r2 = t.correct(2024, 4, 15, 720, "")
+        assertTrue(!r2.corrected && !r2.changed)
+    }
+
+    @Test
     fun fullStars_followDocumentedRules() {
         val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
         val f = com.xixi.hiking.nativeapp.divination.ZiWeiFullStars

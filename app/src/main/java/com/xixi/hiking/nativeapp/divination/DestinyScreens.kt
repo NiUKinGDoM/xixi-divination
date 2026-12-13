@@ -88,13 +88,19 @@ private fun BaZiPanel(p: DivProfile) {
         val l = LunarCalendar.fromSolar(sy, sm, sd, 12)
         formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))
     }.getOrDefault("农历换算失败")
-    val b = BaZiEngine.cast(sy, sm, sd, p.birthHour, p.gender, lunarText)
+    // ★真太阳时：填了城市+钟点才校正，用校正后时辰排盘；未填按档案时辰，页面标注未校正
+    val solarTime = TrueSolarTime.correct(sy, sm, sd, p.birthMinute, p.birthCity)
+    val effectiveHour = if (solarTime.corrected) solarTime.solarHourIdx else p.birthHour
+    val b = BaZiEngine.cast(sy, sm, sd, effectiveHour, p.gender, lunarText)
     val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - sy
 
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("四柱（节气口径）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
         Text("公历 ${b.solar}（农历$lunarText）· 八字年以立春为界", fontSize = 11.sp, color = InkMuted)
+        Spacer(Modifier.height(3.dp))
+        Text(TrueSolarTime.describe(solarTime, p.birthCity), fontSize = 10.sp,
+            color = if (solarTime.corrected) AccentIndigo else InkMuted, lineHeight = 13.sp)
         Spacer(Modifier.height(12.dp))
         listOf("年柱" to b.year, "月柱" to b.month, "日柱" to b.day, "时柱" to b.hour).forEach { (label, pillar) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -130,7 +136,15 @@ private fun BaZiPanel(p: DivProfile) {
         }
         Spacer(Modifier.height(14.dp))
     }
-    DestinyLines(DestinySummary.ofBaZi(b, age))
+    DestinyLines(DestinySummary.ofBaZi(b, age).map { Triple(it.title, it.text, it.basis) })
+    Spacer(Modifier.height(14.dp))
+    // ★综总结论 + 近七天流日运势
+    val ysForSummary = runCatching { BaZiYongShen.judge(b) }.getOrNull()
+    if (ysForSummary != null) {
+        DestinyLines(DestinyConclusion.ofBaZi(b, ysForSummary, age).map { Triple(it.title, it.text, it.basis) }, title = "八字 · 综合总结")
+        Spacer(Modifier.height(14.dp))
+    }
+    SevenDayPanel(DestinyConclusion.sevenDays(b), b)
 }
 
 @Composable
@@ -142,14 +156,16 @@ private fun ZiWeiPanel(p: DivProfile) {
     val sd = parts.getOrNull(2)?.toIntOrNull() ?: 1
     val lunar = LunarCalendar.fromSolar(sy, sm, sd, 12)
     // 生年天干按立春分界取八字年柱（与紫微生年一致，不用公历年直接算）
-    val baziYear = BaZiEngine.cast(sy, sm, sd, p.birthHour, p.gender)
+    val solarTime = TrueSolarTime.correct(sy, sm, sd, p.birthMinute, p.birthCity)
+    val effectiveHour = if (solarTime.corrected) solarTime.solarHourIdx else p.birthHour
+    val baziYear = BaZiEngine.cast(sy, sm, sd, effectiveHour, p.gender)
     val yearStem = baziYear.year.stem
     val lunarText = formatLunarBirthday("%04d-%02d-%02d".format(lunar.year, lunar.month, lunar.day))
-    val c = ZiWeiEngine.cast(yearStem, lunar.month, lunar.day, p.birthHour, lunarText)
+    val c = ZiWeiEngine.cast(yearStem, lunar.month, lunar.day, effectiveHour, lunarText)
     val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - sy
     // ★完整星曜：辅星杂曜 + 四组十二神（按《全书》安星诀，已用公开口诀逐项验证）
     val full = runCatching {
-        ZiWeiFullStars.cast(c, yearStem, baziYear.year.branch, lunar.month, lunar.day, p.birthHour, p.gender)
+        ZiWeiFullStars.cast(c, yearStem, baziYear.year.branch, lunar.month, lunar.day, effectiveHour, p.gender)
     }.getOrNull()
     val hua = ZiWeiEngine.siHua(c.yearStem)
 
@@ -158,6 +174,9 @@ private fun ZiWeiPanel(p: DivProfile) {
         Spacer(Modifier.height(4.dp))
         Text("命宫 ${c.mingBranch} · 身宫 ${c.shenBranch} · 命主${full?.mingZhu ?: "—"} · 身主${full?.shenZhu ?: "—"}",
             fontSize = 11.sp, color = InkMuted)
+        Spacer(Modifier.height(3.dp))
+        Text(TrueSolarTime.describe(solarTime, p.birthCity), fontSize = 10.sp,
+            color = if (solarTime.corrected) AccentIndigo else InkMuted, lineHeight = 13.sp)
         Spacer(Modifier.height(12.dp))
         // 十二宫格（3列×4行，子..亥顺序）；主星/辅星杂曜/十二神分层显示
         for (row in 0..3) {
@@ -203,21 +222,49 @@ private fun ZiWeiPanel(p: DivProfile) {
             fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
     }
     Spacer(Modifier.height(14.dp))
-    DestinyLines(DestinySummary.ofZiWei(c, p.gender, age))
+    DestinyLines(DestinySummary.ofZiWei(c, p.gender, age).map { Triple(it.title, it.text, it.basis) })
+    Spacer(Modifier.height(14.dp))
+    DestinyLines(DestinyConclusion.ofZiWei(c, p.gender, age).map { Triple(it.title, it.text, it.basis) },
+        title = "紫微 · 综合总结")
 }
 
 @Composable
-private fun DestinyLines(lines: List<DestinySummary.Line>) {
+private fun SevenDayPanel(days: List<DestinyConclusion.Day>, b: BaZiEngine.BaZi) {
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
-        Text("运势解读", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("近七天运势（流日干支）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(3.dp))
+        Text("以你的日主「${b.day.stem}」看每日干支十神与日支生克，只给倾向、不预测事件。",
+            fontSize = 10.sp, color = InkMuted, lineHeight = 13.sp)
         Spacer(Modifier.height(10.dp))
-        lines.forEach { line ->
-            Text(line.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+        days.forEach { d ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(d.date + "\n" + d.weekday, fontSize = 10.sp, color = InkMuted,
+                    lineHeight = 13.sp, modifier = Modifier.width(44.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${d.ganzhi} · ${d.level}", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        color = when (d.level) { "顺" -> AccentIndigo; "紧" -> Color(0xFFDC2626); else -> InkSecondary })
+                    Text(d.text, fontSize = 10.sp, color = InkSecondary, lineHeight = 14.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("【依据】流日按日干支十神与地支五行生克推演；传统文化娱乐参考。",
+            fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
+    }
+}
+
+@Composable
+private fun DestinyLines(lines: List<Triple<String, String, String>>, title: String = "运势解读") {
+    Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Spacer(Modifier.height(10.dp))
+        lines.forEach { (heading, body, basis) ->
+            Text(heading, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             Spacer(Modifier.height(5.dp))
-            Text(line.text, fontSize = 13.sp, color = InkSecondary, lineHeight = 20.sp)
-            if (line.basis.isNotBlank()) {
+            Text(body, fontSize = 13.sp, color = InkSecondary, lineHeight = 20.sp)
+            if (basis.isNotBlank()) {
                 Spacer(Modifier.height(5.dp))
-                Text(line.basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
+                Text(basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
             }
             Spacer(Modifier.height(14.dp))
         }
