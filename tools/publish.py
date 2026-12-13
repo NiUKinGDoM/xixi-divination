@@ -13,7 +13,7 @@ XiXiの六壬阁 · 一键发版（Windows 实测流程）
 
 前置：
     · 代码已改好、版本已 bump（build.gradle 的 val vc）、DivChangelog 已加条目
-    · APK 已 assembleDebug 编译好
+    · APK 已 assembleRelease 编译好（R8 混淆瘦身）
     · git 仓库已初始化、remote origin 已指向本仓库
 
 Token：从 `git credential fill` 读（不写文件、不进代码）。
@@ -126,7 +126,8 @@ def main():
     vc, version = read_version()
     tag = "v" + version
     asset = "xixi-divination-%s.apk" % version
-    apk = os.path.join(ROOT, "app", "build", "outputs", "apk", "debug", "app-debug.apk")
+    # ★用 release 包（R8 混淆+资源裁剪，27MB→5.6MB；release 已配 debug 签名可直接装）
+    apk = os.path.join(ROOT, "app", "build", "outputs", "apk", "release", "app-release.apk")
     notes = read_notes(version)
 
     print("版本：%s (vc=%d)" % (tag, vc))
@@ -138,7 +139,7 @@ def main():
         return 0
 
     if not os.path.isfile(apk):
-        raise RuntimeError("APK 不存在，先 ./gradlew assembleDebug")
+        raise RuntimeError("APK 不存在，先 ./gradlew assembleRelease")
 
     t = token()
 
