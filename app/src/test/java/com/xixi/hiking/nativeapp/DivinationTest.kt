@@ -357,11 +357,8 @@ class DivinationTest {
 
     // ── 八字/紫微运势 ─────────────────────────────────────
     @Test
-    fun destiny_lunarToSolarAndBaZi() {
-        // 农历→公历依赖 Android ICU(ChineseCalendar)，真机可用、Robolectric 环境不支持，
-        // 故这里只验证「不会崩」，实际转换正确性由 UI 层展示公历日期供用户核对。
-        val s = com.xixi.hiking.nativeapp.divination.LunarCalendar.lunarToSolar(2000, 1, 1)
-        // 八字排盘不崩、四柱非空
+    fun destiny_baziAndZiweiFromSolar() {
+        // ★档案存公历，直接用公历排八字（无农历反向转换）
         val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(2000, 2, 5, 6, "男")
         assertTrue(b.year.toString().isNotBlank() && b.month.toString().isNotBlank())
         // 运势解读三句
@@ -369,5 +366,23 @@ class DivinationTest {
         assertEquals(3, lines.size)
         val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 1, 1, 6)
         assertEquals(3, com.xixi.hiking.nativeapp.divination.DestinySummary.ofZiWei(z, "男", 26).size)
+    }
+
+    @Test
+    fun hepan_usesDocumentedRules() {
+        val e = com.xixi.hiking.nativeapp.divination.HePanEngine
+        // 甲己五合、子丑六合为有据可查的传统规则
+        val a = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(1990, 5, 15, 6, "男") // 日柱待定
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(1992, 8, 20, 6, "女")
+        val pts = e.ofBaZi(a, b)
+        assertEquals(4, pts.size)   // 日柱/十神/五行/配偶星
+        assertTrue(pts.all { it.basis.startsWith("【依据】") })  // 每条都注明依据
+        assertTrue(pts.all { it.text.isNotBlank() })
+        val za = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 5, 15, 6)
+        val zb = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("壬", 8, 20, 6)
+        val zpts = e.ofZiWei(za, zb)
+        assertEquals(2, zpts.size)
+        assertTrue(zpts.all { it.basis.startsWith("【依据】") })
+        assertEquals(3, e.summary(pts, zpts).size)
     }
 }

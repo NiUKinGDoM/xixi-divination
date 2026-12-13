@@ -168,7 +168,7 @@ object BaZiEngine {
         return Pillar(STEMS[idx % 10], BRANCHES[idx % 12])
     }
 
-    private val STEM_ELEMENT = mapOf(
+    val STEM_ELEMENT = mapOf(
         "甲" to "木", "乙" to "木", "丙" to "火", "丁" to "火", "戊" to "土",
         "己" to "土", "庚" to "金", "辛" to "金", "壬" to "水", "癸" to "水"
     )

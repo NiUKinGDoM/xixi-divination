@@ -17,8 +17,9 @@ data class DivProfile(
     val id: String,
     val nickname: String,
     val gender: String,   // "男" | "女" | "保密"
-    val birthday: String, // 农历 "YYYY-MM-DD" 或空
-    val birthHour: Int = -1   // ★时辰序号 0=子..11=亥；-1=未填（八字/紫微排盘前必须补）
+    val birthday: String, // "YYYY-MM-DD"；★v1.0.1.8 起存【公历】，用 birthdayIsSolar 区分
+    val birthHour: Int = -1,  // ★时辰序号 0=子..11=亥；-1=未填（八字/紫微排盘前必须补）
+    val birthdayIsSolar: Boolean = false  // ★老档案=false(农历，需重填公历)；新档案=true(公历)
 ) {
     val hourName: String get() = if (birthHour in 0..11)
         listOf("子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥")[birthHour] else ""
@@ -40,7 +41,8 @@ object ProfileStore {
                     nickname = o.optString("nickname", "我"),
                     gender = o.optString("gender", "保密"),
                     birthday = o.optString("birthday", ""),
-                    birthHour = o.optInt("birthHour", -1)   // 老档案默认未填
+                    birthHour = o.optInt("birthHour", -1),   // 老档案默认未填
+                    birthdayIsSolar = o.optBoolean("birthdayIsSolar", false)  // 老档案=农历
                 )
             }
         } catch (t: Throwable) {
@@ -57,6 +59,7 @@ object ProfileStore {
             o.put("gender", p.gender)
             o.put("birthday", p.birthday)
             o.put("birthHour", p.birthHour)
+            o.put("birthdayIsSolar", p.birthdayIsSolar)
             arr.put(o)
         }
         Prefs.setString(ctx, KEY_PROFILES, arr.toString())

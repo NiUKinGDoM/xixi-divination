@@ -35,7 +35,9 @@ fun DestinyScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val profile = ProfileStore.current(ctx)
     var tab by remember { mutableIntStateOf(0) } // 0八字 1紫微
-    val ready = profile.birthday.isNotBlank() && profile.birthHour >= 0 && profile.gender != "保密"
+    // ★必须公历生日（老农历档案不硬转，避免排错盘）；时辰、性别齐全
+    val ready = profile.birthday.isNotBlank() && profile.birthdayIsSolar &&
+                profile.birthHour >= 0 && profile.gender != "保密"
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -49,7 +51,7 @@ fun DestinyScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Text("八字 · 紫微运势", fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
-        Text("按档案生辰排盘 · ${profile.nickname}${if (ready) " · ${formatLunarBirthday(profile.birthday)} ${profile.hourName}时" else ""}",
+        Text("按档案生辰排盘 · ${profile.nickname}${if (ready) " · ${profile.birthday} ${profile.hourName}时" else ""}",
             fontSize = Type.CAPTION, color = InkSecondary)
         Spacer(Modifier.height(16.dp))
 
@@ -58,7 +60,8 @@ fun DestinyScreen(onBack: () -> Unit) {
                 Text("还缺排盘信息", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Spacer(Modifier.height(8.dp))
                 val missing = mutableListOf<String>()
-                if (profile.birthday.isBlank()) missing += "农历生日"
+                if (profile.birthday.isBlank()) missing += "公历生日"
+                else if (!profile.birthdayIsSolar) missing += "公历生日（当前存的是农历，需重选）"
                 if (profile.birthHour < 0) missing += "出生时辰"
                 if (profile.gender == "保密") missing += "性别（定大运顺逆/紫微大限）"
                 Text("当前档案缺：${missing.joinToString("、")}。请到「设置 → 用户档案 → 编辑」补全后再排盘；没填时辰不会硬排，避免结果出错。",
@@ -75,23 +78,23 @@ fun DestinyScreen(onBack: () -> Unit) {
 
 @Composable
 private fun BaZiPanel(p: DivProfile) {
-    // 农历生日 → 公历（算节气/日干支）
+    // ★档案已存公历，直接用（八字排盘基准就是公历，不做任何农历反向转换）
     val parts = p.birthday.split("-")
-    val lunarY = parts.getOrNull(0)?.toIntOrNull() ?: 1990
-    val lunarM = parts.getOrNull(1)?.toIntOrNull() ?: 1
-    val lunarD = parts.getOrNull(2)?.toIntOrNull() ?: 1
-    val solar = LunarCalendar.lunarToSolar(lunarY, lunarM, lunarD)
-    if (solar == null) {
-        Text("农历生日转换失败，请检查档案日期。", fontSize = 13.sp, color = Color(0xFFDC2626))
-        return
-    }
-    val b = BaZiEngine.cast(solar.first, solar.second, solar.third, p.birthHour, p.gender, p.birthday)
-    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - lunarY
+    val sy = parts.getOrNull(0)?.toIntOrNull() ?: 1990
+    val sm = parts.getOrNull(1)?.toIntOrNull() ?: 1
+    val sd = parts.getOrNull(2)?.toIntOrNull() ?: 1
+    // ICU 正向换算农历仅用于展示核对（可靠方向）
+    val lunarText = runCatching {
+        val l = LunarCalendar.fromSolar(sy, sm, sd, 12)
+        formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))
+    }.getOrDefault("农历换算失败")
+    val b = BaZiEngine.cast(sy, sm, sd, p.birthHour, p.gender, lunarText)
+    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - sy
 
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("四柱（节气口径）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(4.dp))
-        Text("公历 ${b.solar} · 八字年以立春为界", fontSize = 11.sp, color = InkMuted)
+        Text("公历 ${b.solar}（农历$lunarText）· 八字年以立春为界", fontSize = 11.sp, color = InkMuted)
         Spacer(Modifier.height(12.dp))
         listOf("年柱" to b.year, "月柱" to b.month, "日柱" to b.day, "时柱" to b.hour).forEach { (label, pillar) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -110,18 +113,18 @@ private fun BaZiPanel(p: DivProfile) {
 
 @Composable
 private fun ZiWeiPanel(p: DivProfile) {
+    // ★档案存公历 → 系统 ICU 正向转农历（唯一可靠方向），紫微用农历月日
     val parts = p.birthday.split("-")
-    val lunarY = parts.getOrNull(0)?.toIntOrNull() ?: 1990
-    val lunarM = parts.getOrNull(1)?.toIntOrNull() ?: 1
-    val lunarD = parts.getOrNull(2)?.toIntOrNull() ?: 1
-    // ★生年天干按立春分界取（不是简单公历年）：用同一天八字年柱，与紫微生年一致
-    val solarForYear = LunarCalendar.lunarToSolar(lunarY, lunarM, lunarD)
-    val yearStem = if (solarForYear != null)
-        BaZiEngine.cast(solarForYear.first, solarForYear.second, solarForYear.third,
-            p.birthHour, p.gender).year.stem
-    else BaZiEngine.liuNian(lunarY).stem
-    val c = ZiWeiEngine.cast(yearStem, lunarM, lunarD, p.birthHour, p.birthday)
-    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - lunarY
+    val sy = parts.getOrNull(0)?.toIntOrNull() ?: 1990
+    val sm = parts.getOrNull(1)?.toIntOrNull() ?: 1
+    val sd = parts.getOrNull(2)?.toIntOrNull() ?: 1
+    val lunar = LunarCalendar.fromSolar(sy, sm, sd, 12)
+    // 生年天干按立春分界取八字年柱（与紫微生年一致，不用公历年直接算）
+    val baziYear = BaZiEngine.cast(sy, sm, sd, p.birthHour, p.gender)
+    val yearStem = baziYear.year.stem
+    val lunarText = formatLunarBirthday("%04d-%02d-%02d".format(lunar.year, lunar.month, lunar.day))
+    val c = ZiWeiEngine.cast(yearStem, lunar.month, lunar.day, p.birthHour, lunarText)
+    val age = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - lunar.year
 
     Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
         Text("命盘（${c.ju.name}）", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)

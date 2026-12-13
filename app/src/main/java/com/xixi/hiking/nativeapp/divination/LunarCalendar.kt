@@ -57,26 +57,8 @@ object LunarCalendar {
         return STEMS[idx % 10] to BRANCHES[idx % 12]
     }
 
-    /**
-     * 农历年月日 → 公历年月日（遍历该农历年对应的公历区间，用 ICU 反查）。
-     * 档案存农历生日，八字排盘需公历算节气/日干支，故需要此反向转换。
-     */
-    fun lunarToSolar(lunarYear: Int, lunarMonth: Int, lunarDay: Int): Triple<Int, Int, Int>? {
-        for (y in lunarYear..lunarYear + 1) {
-            val cal = GregorianCalendar(y, 0, 1)
-            for (d in 0 until 370) {
-                val cc = ChineseCalendar()
-                cc.timeInMillis = cal.timeInMillis
-                if (cc.get(ChineseCalendar.YEAR) == lunarYear &&
-                    cc.get(ChineseCalendar.MONTH) + 1 == lunarMonth &&
-                    cc.get(ChineseCalendar.DAY_OF_MONTH) == lunarDay) {
-                    return Triple(y, cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
-                }
-                cal.add(Calendar.DAY_OF_MONTH, 1)
-            }
-        }
-        return null
-    }
+    // ★农历→公历的反向转换已移除：ICU ChineseCalendar 反查字段不可靠（真机/测试均返回 null）。
+    //   档案统一存公历生日，紫微用 fromSolar 正向换算农历，全程只走已验证方向。
 
     /** 今天日干支 */
     fun todayGanzhi(): Pair<String, String> {

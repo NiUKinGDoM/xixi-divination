@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.HistoryEdu
@@ -109,6 +111,7 @@ sealed class DivPage {
     object Settings : DivPage()
     object Records : DivPage()                   // 卦例存档
     object Destiny : DivPage()                   // 八字紫微运势
+    object HePan : DivPage()                     // 档案合盘
 }
 
 /** 根：页面栈 + 转场动画。themeMode 由 MainActivity 持有，设置页可改。 */
@@ -136,6 +139,7 @@ fun DivinationApp(
             is DivPage.LiuYaoResultPage -> back(DivPage.LiuYao)   // 六爻结果 → 起卦页
             DivPage.Records -> back(DivPage.Home)                // 卦例存档 → 首页
             DivPage.Destiny -> back(DivPage.Home)               // 八字紫微 → 首页
+            DivPage.HePan -> back(DivPage.Home)                 // 合盘 → 首页
             DivPage.Home -> {
                 val now = System.currentTimeMillis()
                 if (now - lastBackAt.longValue < 2000L) {
@@ -167,6 +171,7 @@ fun DivinationApp(
                 onLiuYao = { go(DivPage.LiuYao) },
                 onRecords = { go(DivPage.Records) },
                 onDestiny = { go(DivPage.Destiny) },
+                onHePan = { go(DivPage.HePan) },
                 onSettings = { go(DivPage.Settings) }
             )
             DivPage.Cast -> CastScreen(
@@ -189,6 +194,7 @@ fun DivinationApp(
             )
             DivPage.Records -> DivRecordsScreen(onBack = { back(DivPage.Home) })
             DivPage.Destiny -> DestinyScreen(onBack = { back(DivPage.Home) })
+            DivPage.HePan -> HePanScreen(onBack = { back(DivPage.Home) })
             DivPage.Settings -> SettingsScreen(
                 themeMode = themeMode, onThemeChange = onThemeChange,
                 onCheckUpdate = onCheckUpdate,
@@ -251,7 +257,8 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun HomeScreen(
     onSmallLiuRen: () -> Unit, onLiuYao: () -> Unit,
-    onRecords: () -> Unit, onDestiny: () -> Unit, onSettings: () -> Unit
+    onRecords: () -> Unit, onDestiny: () -> Unit, onHePan: () -> Unit,
+    onSettings: () -> Unit
 ) {
     val ctx = LocalContext.current
     var profile by remember { mutableStateOf(ProfileStore.current(ctx)) }
@@ -284,8 +291,11 @@ private fun HomeScreen(
         EntryCard(Icons.Filled.Casino, "六爻", "摇铜钱 / 时间起卦 · 纳甲排盘",
             if (LocalIsDark.current) Color(0xFFA5B4FC) else Color(0xFF4F46E5), onLiuYao)
         Spacer(Modifier.height(16.dp))
-        EntryCard(Icons.Filled.BrightnessAuto, "八字 · 紫微运势", "按生辰排盘 · 大运流年 · 需填时辰",
+        EntryCard(Icons.Filled.Public, "八字 · 紫微运势", "按生辰排盘 · 大运流年 · 需填公历生日",
             if (LocalIsDark.current) Color(0xFFC4B5FD) else Color(0xFF7C3AED), onDestiny)
+        Spacer(Modifier.height(16.dp))
+        EntryCard(Icons.Filled.Favorite, "档案合盘", "两人八字合婚 + 紫微宫位互参",
+            if (LocalIsDark.current) Color(0xFFFDA4AF) else Color(0xFFE11D48), onHePan)
         Spacer(Modifier.height(16.dp))
         EntryCard(Icons.Filled.HistoryEdu, "卦例存档", "保存的卦例 · 应验标记 · 仅存本机",
             if (LocalIsDark.current) Color(0xFFFCD34D) else Color(0xFFB45309), onRecords)
@@ -709,8 +719,17 @@ private fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Filled.Person,
                     title = p.nickname.ifBlank { "（未命名）" },
-                    desc = "${p.gender} · ${if (p.birthday.isBlank()) "未填生日" else formatLunarBirthday(p.birthday)}" +
-                           if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰",
+                    desc = "${p.gender} · " + if (p.birthday.isBlank()) "未填生日" else
+                        if (p.birthdayIsSolar) {
+                            // 公历生日 → 系统 ICU 正向换算农历显示（唯一可靠方向）
+                            val bp = p.birthday.split("-")
+                            val lunar = runCatching {
+                                val l = LunarCalendar.fromSolar(bp[0].toInt(), bp[1].toInt(), bp[2].toInt(), 12)
+                                formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))
+                            }.getOrDefault(p.birthday)
+                            "${p.birthday}（农历$lunar）"
+                        } else "农历${formatLunarBirthday(p.birthday)}（旧，重选公历）" +
+                        if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰",
                     titleSuffix = if (p.id == currentId) "当前" else null,
                     topGap = 8,
                     onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
@@ -763,7 +782,7 @@ private fun SettingsScreen(
         ) {
             SettingsItem(
                 icon = Icons.Filled.Info,
-                title = "占卜方法说明", desc = "小六壬与六爻怎么起卦、准不准、有何用", topGap = 0,
+                title = "方法说明", desc = "四种方法怎么排、准不准、有何用", topGap = 0,
                 onClick = { showMethodInfo = true }
             )
             SettingsItem(
@@ -856,18 +875,32 @@ private fun ProfileEditDialog(
             )
             Spacer(Modifier.height(16.dp))
 
-            Text("生辰（八字/紫微排盘用，需农历生日+时辰）", fontSize = Type.LABEL, color = InkSecondary)
+            Text("公历生日（八字排盘基准，紫微自动换算农历）", fontSize = Type.LABEL, color = InkSecondary)
             Spacer(Modifier.height(6.dp))
-            // 点一下开农历选择器；选完写回 birthday 状态，立即回显
+            // ★公历选择器：档案存公历，八字直接用、紫微由系统 ICU 正向转农历（唯一可靠方向）
             Box(
                 modifier = Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.INPUT)
                     .safeClickable(onClick = { showPicker = true }).padding(horizontal = 12.dp, vertical = 12.dp)
             ) {
                 Text(
-                    if (birthday.isBlank()) "选择农历日期（选填）" else formatLunarBirthday(birthday),
+                    if (birthday.isBlank()) "选择公历生日（选填）" else birthday +
+                        if (profile.birthdayIsSolar || birthday != profile.birthday) "（公历）" else "（旧农历，请重选）",
                     fontSize = Type.BODY, color = if (birthday.isBlank()) InkMuted else Ink
                 )
             }
+            Spacer(Modifier.height(4.dp))
+            // ★公历 → 农历回显（系统 ICU 正向转换，已验证可靠）
+            if (birthday.isNotBlank()) {
+                val bp = birthday.split("-")
+                val lunarHint = runCatching {
+                    val y = bp[0].toInt(); val m = bp[1].toInt(); val d = bp[2].toInt()
+                    val l = LunarCalendar.fromSolar(y, m, d, 12)
+                    "农历 ${formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))}"
+                }.getOrNull()
+                if (lunarHint != null) Text(lunarHint, fontSize = 11.sp, color = AccentIndigo)
+            }
+            Text("提示：选公历生日，农历由系统换算供核对。老档案存的是农历，请重选一次。",
+                fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
             Spacer(Modifier.height(12.dp))
             // ★时辰选择（八字时柱 / 紫微命宫必需）
             Text("出生时辰", fontSize = Type.TINY, color = InkMuted)
@@ -897,7 +930,7 @@ private fun ProfileEditDialog(
                 Box(Modifier.fillMaxWidth()) {
                     GlassButton("保存", onClick = {
                         onSave(profile.copy(nickname = nickname.trim(), gender = gender,
-                            birthday = birthday, birthHour = birthHour))
+                            birthday = birthday, birthHour = birthHour, birthdayIsSolar = true))
                         close()
                     }, primary = true)
                 }
@@ -909,10 +942,11 @@ private fun ProfileEditDialog(
         }
     }
 
-    // 农历选择器（嵌套弹窗）：选完写回 birthday 变量，关掉自己
+    // ★公历日历选择器（嵌套弹窗）：档案存公历，不用反向转换
     if (showPicker) {
-        LunarDatePicker(
+        com.xixi.hiking.nativeapp.ui.GlassDateTimePicker(
             initial = birthday.ifBlank { "1990-01-01" },
+            withTime = false,
             onDismiss = { showPicker = false },
             onConfirm = { date -> birthday = date; showPicker = false }
         )
@@ -984,7 +1018,7 @@ private fun SummaryDialog(lines: List<com.xixi.hiking.nativeapp.divination.Summa
 private fun MethodInfoDialog(onDismiss: () -> Unit) {
     GlassOverlay(onDismiss = onDismiss, maxWidthFraction = 0.92f, corner = 22) {
         Column {
-            DialogTitle("占卜方法说明", icon = Icons.Filled.Info)
+            DialogTitle("方法说明", icon = Icons.Filled.Info)
             Spacer(Modifier.height(6.dp))
             Text("传统术数 · 娱乐参考，不构成科学结论", fontSize = 11.sp, color = InkMuted)
             Spacer(Modifier.height(12.dp))
@@ -998,8 +1032,18 @@ private fun MethodInfoDialog(onDismiss: () -> Unit) {
                     "测试方法：摇铜钱六次（自下而上，三背老阳/三字老阴为动爻）或按时间起卦，排本卦变卦、纳甲地支、六亲六神与世应，再看动爻化卦。",
                     "准确性：64卦按京房八宫编排，纳甲、六亲生克、世应、变卦均按传统规则，已用程序穷举校验（64卦×63种动爻组合全部自洽）。六神按真实日干支起。术数本身不作科学断言。",
                     "作用：比小六壬更细，能分「用神」看财、官、文书、病讼等不同问题，逐爻追到变化环节，适合把复杂局面拆成要素逐一审视——仍是传统文化娱乐，不当决策依据。")
+                Spacer(Modifier.height(10.dp))
+                MethodInfoBlock("八字 · 四柱命理",
+                    "排盘依据：按档案的【公历生日 + 出生时辰】排四柱。年柱以立春为界、月柱按二十四节气交接（非农历月），日柱按干支纪日，时柱按五鼠遁。大运按阳男阴女顺行、阴男阳女逆行，起运岁数按生日至节交接天数折算。",
+                    "准确性：节气用太阳视黄经算法求交接时刻（2024年12节与万年历核对，误差20分钟内）；四柱规则已用已知日期案例校验。档案统一存公历、农历由系统日历正向换算供核对，不做不可靠的农历反推。术数未经科学实证，不作断言。",
+                    "作用：看命局五行底色、十年大运与流年倾向，适合做长期规划时的传统文化参考——不当投资、婚恋等重大决定的依据。")
+                Spacer(Modifier.height(10.dp))
+                MethodInfoBlock("紫微斗数 · 十四主星",
+                    "排盘依据：用档案公历生日经系统日历换算成农历，取农历月、日、时辰。命宫按「寅起正月顺数生月、再逆数生时」定位，身宫顺数；由命宫纳音定五行局，农历日除局数补数定紫微星，再安紫微系（逆排）、天府系（顺排）共十四主星，加生年四化与大限。",
+                    "准确性：命宫定位与紫微落宫已用公开排盘案例逐项校验（含正月子时命宫在寅、紫微星7组补数案例）；十四主星齐全不重复已穷举验证。仅排主星与四化，未含辅星杂曜，比完整专业盘简略。术数不作科学断言。",
+                    "作用：看命宫主星性格底色、大限十年重心与流年四化提示，适合自我认知与阶段性复盘——仍是传统文化娱乐参考。")
                 Spacer(Modifier.height(12.dp))
-                Text("共同说明：生辰只作档案记录，不参与任何算法；小六壬按问事当时起卦、六爻按摇卦时空装卦。结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
+                Text("共同说明：小六壬按问事当时起卦、六爻按摇卦时空装卦（不依赖生辰）；八字与紫微用档案公历生日+时辰排盘，性别用于定大运顺逆与大限方向。所有结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
                     fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
             }
             Spacer(Modifier.height(16.dp))

@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.1.7",
-  "version": "1.0.1.7",
-  "apk": "xixi-divination-1.0.1.7.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.7/xixi-divination-1.0.1.7.apk",
-  "notes": "【新增】\n- 新增八字·紫微运势：首页入口，按档案生辰排四柱/命盘、看大运流年运势\n- 八字用传统节气定月柱、立春分年；紫微十四主星+四化+大限\n- 档案新增出生时辰（八字/紫微排盘必需，未填不排）\n【修复】\n- 运势文案大白话三句，标注娱乐参考不构成决策依据\n",
-  "published": "2026-12-13T16:22:10+08:00"
+  "tag": "v1.0.1.8",
+  "version": "1.0.1.8",
+  "apk": "xixi-divination-1.0.1.8.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.8/xixi-divination-1.0.1.8.apk",
+  "notes": "【新增】\n- 档案合盘：选两个档案看八字合婚（日柱/十神/五行/配偶星）+ 紫微宫位互参与四化飞星，每条注明传统依据\n- 设置→方法说明补齐八字与紫微两节（原来只有小六壬六爻）\n【修复】\n- 修复八字紫微排盘：档案改存公历生日，去掉不可靠的农历反推（原「转换失败」与紫微乱码的根因）\n- 老农历档案提示重选公历生日，不硬转避免排错盘\n【优化】\n- 八字紫微入口图标更换，首页加档案合盘入口\n",
+  "published": "2026-12-13T16:38:55+08:00"
 }

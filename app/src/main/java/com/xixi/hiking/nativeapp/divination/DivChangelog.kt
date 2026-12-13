@@ -17,6 +17,17 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.8", "2026-12-13",
+            added = listOf(
+                "档案合盘：选两个档案看八字合婚（日柱/十神/五行/配偶星）+ 紫微宫位互参与四化飞星，每条注明传统依据",
+                "设置→方法说明补齐八字与紫微两节（原来只有小六壬六爻）"
+            ),
+            fixed = listOf(
+                "修复八字紫微排盘：档案改存公历生日，去掉不可靠的农历反推（原「转换失败」与紫微乱码的根因）",
+                "老农历档案提示重选公历生日，不硬转避免排错盘"
+            ),
+            optimized = listOf("八字紫微入口图标更换，首页加档案合盘入口")),
+
         DivVersionNote("v1.0.1.7", "2026-12-13",
             added = listOf(
                 "新增八字·紫微运势：首页入口，按档案生辰排四柱/命盘、看大运流年运势",
