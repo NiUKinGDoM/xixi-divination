@@ -401,6 +401,24 @@ class DivinationTest {
     }
 
     @Test
+    fun cityData_coversShaanxiAndMajorCities() {
+        val d = com.xixi.hiking.nativeapp.divination.CityData
+        // 陕西10地市必须齐全（用户重点要求）
+        val shaanxi = listOf("西安", "咸阳", "宝鸡", "铜川", "渭南", "延安", "榆林", "汉中", "安康", "商洛")
+        shaanxi.forEach { assertTrue("$it 应在城市表中", d.BY_NAME.containsKey(it)) }
+        // 延安/渭南经度取市区代表点（多源核对）
+        assertEquals(109.49, d.longitudeOf("延安")!!, 0.02)
+        assertEquals(109.47, d.longitudeOf("渭南")!!, 0.02)
+        // 全国覆盖数量与唯一性
+        assertTrue("城市数应>120，实际${d.ALL_NAMES.size}", d.ALL_NAMES.size > 120)
+        assertEquals(d.ALL_NAMES.size, d.ALL_NAMES.toSet().size)  // 无重复
+        // 经度都在合理范围（中国 73~135°E）
+        assertTrue(d.BY_NAME.values.all { it in 73.0..135.0 })
+        // 真太阳时表与城市表一致（单一数据源）
+        assertEquals(com.xixi.hiking.nativeapp.divination.TrueSolarTime.CITY_LONGITUDE, d.BY_NAME)
+    }
+
+    @Test
     fun conclusion_andSevenDaysAreComplete() {
         val c = com.xixi.hiking.nativeapp.divination.DestinyConclusion
         val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(2000, 2, 5, 6, "男")

@@ -17,6 +17,13 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.2.2", "2026-12-13",
+            optimized = listOf(
+                "出生城市改为列表点选（按地区分组，120+城市），不再手动输入",
+                "补全陕西全部10地市（延安/渭南/铜川/榆林/汉中/安康/商洛等），经度取市区代表点并交叉核对",
+                "钟点与城市均标注可选；未收录城市不猜测不校正"
+            )),
+
         DivVersionNote("v1.0.2.1", "2026-12-13",
             added = listOf(
                 "真太阳时校正：档案填出生钟点+城市后，按经度差与均时差校正时辰再排八字紫微，跨时辰会明确提示",

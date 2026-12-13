@@ -853,6 +853,7 @@ private fun ProfileEditDialog(
     }
     var birthCity by remember { mutableStateOf(profile.birthCity) }
     var showPicker by remember { mutableStateOf(false) }
+    var showCityPicker by remember { mutableStateOf(false) }
     val close = LocalOverlayClose.current
 
     // ★needFocus=true：否则 Popup(focusable=false) 里输入框拿不到键盘焦点，字打不进去
@@ -931,21 +932,21 @@ private fun ProfileEditDialog(
             }
             Spacer(Modifier.height(12.dp))
 
-            // ★真太阳时（可选）：填出生钟点与城市才做经度/均时差校正；不填则按选定时辰排
-            Text("真太阳时校正（选填，需钟点+城市）", fontSize = Type.TINY, color = InkMuted)
+            // ★真太阳时（可选）：填出生钟点+选城市才做经度/均时差校正；不填则按选定时辰排
+            Text("真太阳时校正（选填，钟点+城市都填才生效）", fontSize = Type.TINY, color = InkMuted)
             Spacer(Modifier.height(6.dp))
-            Text("出生钟点（24小时制，如 11:35）", fontSize = Type.LABEL, color = InkSecondary)
+            Text("出生钟点（24小时制，如 11:35；不知道可不填）", fontSize = Type.LABEL, color = InkSecondary)
             Spacer(Modifier.height(5.dp))
             GlassTextField(clockText, { clockText = it }, "如 11:35", singleLine = true)
             Spacer(Modifier.height(8.dp))
-            Text("出生城市（用于经度校正，如 西安）", fontSize = Type.LABEL, color = InkSecondary)
+            Text("出生城市（点击选择，可不清空）", fontSize = Type.LABEL, color = InkSecondary)
             Spacer(Modifier.height(5.dp))
-            GlassTextField(birthCity, { birthCity = it }, "如 西安 / 北京", singleLine = true)
-            Spacer(Modifier.height(4.dp))
-            val cityOk = birthCity.isBlank() || TrueSolarTime.CITY_LONGITUDE.containsKey(birthCity.trim())
-            Text(if (cityOk) "支持城市：西安/北京/上海/成都/乌鲁木齐/台北/香港等（完整表见方法说明）"
-                 else "⚠ 城市不在经度表，将不校正；可用表中城市名",
-                fontSize = 10.sp, color = if (cityOk) InkMuted else Color(0xFFDC2626), lineHeight = 14.sp)
+            Box(Modifier.fillMaxWidth().liquidGlassChip(corner = Radii.INPUT)
+                .safeClickable(onClick = { showCityPicker = true })
+                .padding(horizontal = 12.dp, vertical = 12.dp)) {
+                Text(if (birthCity.isBlank()) "点击选择城市（陕西各地市齐全）" else birthCity,
+                    fontSize = Type.BODY, color = if (birthCity.isBlank()) InkMuted else Ink)
+            }
             Spacer(Modifier.height(14.dp))
 
             // ★去掉「取消」：与弹窗底部关闭键功能重复，关闭键二选一即可
@@ -979,6 +980,14 @@ private fun ProfileEditDialog(
             withTime = false,
             onDismiss = { showPicker = false },
             onConfirm = { date -> birthday = date; showPicker = false }
+        )
+    }
+    // ★城市选择器（嵌套弹窗）：按地区分组点选，经度来自 CityData
+    if (showCityPicker) {
+        CityPicker(
+            current = birthCity,
+            onDismiss = { showCityPicker = false },
+            onConfirm = { city -> birthCity = city }
         )
     }
 }
@@ -1073,7 +1082,7 @@ private fun MethodInfoDialog(onDismiss: () -> Unit) {
                     "准确性：命宫定位、紫微落宫已用公开案例逐项验证（正月子时命宫在寅、紫微7组补数案例）；辅星杂曜按口诀实现并用禄存/羊陀/魁钺/昌曲/左辅右弼等公开口诀逐项校验；十二神每组12宫不重复。★流派差异：长生十二神采「阳男阴女顺、阴男阳女逆」现代通行口径，四化采南派口诀，与个别软件可能有出入。术数不作科学断言。",
                     "作用：看命宫主星性格、辅星杂曜与十二神的补充、大限重心与流年四化，适合自我认知与阶段性复盘——仍是传统文化娱乐参考。")
                 Spacer(Modifier.height(12.dp))
-                Text("共同说明：小六壬按问事当时起卦、六爻按摇卦时空装卦（不依赖生辰）；八字与紫微用档案公历生日+时辰排盘，性别用于定大运顺逆与大限方向。★真太阳时：档案填了出生钟点与城市后，按「钟表时间+(经度−120°)×4分+均时差(±16分)」校正时辰再排盘；1986-1991夏令时出生者先减1小时；未填则标注「未校正真太阳时」，不静默处理。术数界对是否必须用真太阳时有流派分歧，本程序把选择权给你。近七天运势按流日干支十神与日支生克推演，只给倾向。所有结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
+                Text("共同说明：小六壬按问事当时起卦、六爻按摇卦时空装卦（不依赖生辰）；八字与紫微用档案公历生日+时辰排盘，性别用于定大运顺逆与大限方向。★真太阳时：档案填了出生钟点并从列表选了城市后，按「钟表时间+(经度−120°)×4分+均时差(±16分)」校正时辰再排盘；1986-1991夏令时出生者先减1小时；未填则标注「未校正真太阳时」，不静默处理。城市表含全国主要城市与陕西全部10地市（延安/渭南/铜川/榆林/汉中/安康/商洛等），陕西各地市经度取市区代表点（《陕西基本地理省情》与地图POI交叉核对）；未收录城市不猜测、不校正。术数界对是否必须用真太阳时有流派分歧，本程序把选择权给你。近七天运势按流日干支十神与日支生克推演，只给倾向。所有结果仅供传统文化娱乐参考，请勿用于医疗、投资、法律、婚恋等重大决定。",
                     fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
             }
             Spacer(Modifier.height(16.dp))

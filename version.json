@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.2.1",
-  "version": "1.0.2.1",
-  "apk": "xixi-divination-1.0.2.1.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.1/xixi-divination-1.0.2.1.apk",
-  "notes": "【新增】\n- 真太阳时校正：档案填出生钟点+城市后，按经度差与均时差校正时辰再排八字紫微，跨时辰会明确提示\n- 八字/紫微综合总结（各5条带依据）：命格/用神/大运/流年/给你的话\n- 近七天运势：按流日干支十神与日支生克，逐日给倾向\n【优化】\n- 内置40+城市经度表；老档案未填时标注「未校正真太阳时」不静默处理\n",
-  "published": "2026-12-13T17:50:13+08:00"
+  "tag": "v1.0.2.2",
+  "version": "1.0.2.2",
+  "apk": "xixi-divination-1.0.2.2.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.2/xixi-divination-1.0.2.2.apk",
+  "notes": "【优化】\n- 出生城市改为列表点选（按地区分组，120+城市），不再手动输入\n- 补全陕西全部10地市（延安/渭南/铜川/榆林/汉中/安康/商洛等），经度取市区代表点并交叉核对\n- 钟点与城市均标注可选；未收录城市不猜测不校正\n",
+  "published": "2026-12-13T18:16:28+08:00"
 }
