@@ -14,7 +14,7 @@
 
 直接下载 APK 安装。当前版本：**v1.0.1.0**（versionCode 12，2026-12-13）。
 
-> APK 为 debug 签名，可直接覆盖安装升级；数据保存在本机，覆盖安装不会丢。
+> APK 用 debug 签名（release 构建 + R8 混淆，约 5.6MB），可直接覆盖安装升级；数据保存在本机，覆盖安装不会丢。
 
 App 内「设置 → 关于 → 检测更新」会查本仓库最新 Release，可应用内下载安装；各版本变化见「更新日志」。
 
@@ -80,7 +80,7 @@ App 内「设置 → 关于 → 检测更新」会查本仓库最新 Release，�
 
 ```bash
 export JAVA_HOME="C:/Users/NIU-XC/Desktop/buddy/2026-08-07-13-58-04/jdk-21.0.12"
-./gradlew assembleDebug          # 出包：app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease          # 出包：app/build/outputs/apk/release/app-release.apk
 ./gradlew testDebugUnitTest --tests "com.xixi.hiking.nativeapp.DivinationTest"   # 17 项自测
 ```
 
