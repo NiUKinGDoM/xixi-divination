@@ -181,6 +181,23 @@ class DivinationTest {
     }
 
     @Test
+    fun summary_isPlainAndMatchesQuestion() {
+        val tosses = List(6) { com.xixi.hiking.nativeapp.divination.CoinToss(2) }
+        val r = com.xixi.hiking.nativeapp.divination.LiuYaoEngine.cast(
+            tosses, "甲", "子", "甲子日", monthBranch = "寅")
+        val sum = com.xixi.hiking.nativeapp.divination.DivSummary.ofLiuYao(r, "求财投资")
+        assertEquals(3, sum.size)   // 三句大白话
+        assertEquals(listOf("这事怎么样", "关键看什么", "建议怎么做"), sum.map { it.title })
+        assertTrue(sum[1].text.contains("妻财"))  // 问财 → 锁定妻财用神
+        assertTrue(sum[0].text.length in 8..60)   // 结论简短
+        // 小六壬总结
+        val lr = com.xixi.hiking.nativeapp.divination.LiuRenEngine.cast(1, 1, 0)
+        val ls = com.xixi.hiking.nativeapp.divination.DivSummary.ofLiuRen(lr, "感情")
+        assertEquals(3, ls.size)
+        assertTrue(ls[0].text.contains("落"))
+    }
+
+    @Test
     fun ganzhi_knownJiaziDays() {
         // 两个已知甲子日，差 18360=60×306，互证基准正确
         assertEquals("甲" to "子", LunarCalendar.ganzhiOfDay(1949, 10, 1))

@@ -17,6 +17,10 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.6", "2026-12-13",
+            added = listOf("排盘/起卦结果页标题右边新增「总结」按钮：弹窗给出大白话三句结论（这事怎么样/关键看什么/建议怎么做），按所选问事匹配"),
+            fixed = listOf("去掉结果页顶部重复的变卦文字行，只保留红底胶囊标注")),
+
         DivVersionNote("v1.0.1.5", "2026-12-13",
             optimized = listOf(
                 "弹窗去掉与关闭键重复的「取消」按钮，只保留关闭键",

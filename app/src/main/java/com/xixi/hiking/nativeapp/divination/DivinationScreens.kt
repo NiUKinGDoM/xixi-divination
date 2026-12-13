@@ -196,7 +196,10 @@ fun DivinationApp(
 
 // ═══ 通用 ═══
 @Composable
-private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit) {
+private fun PageHeader(
+    title: String, subtitle: String, onBack: () -> Unit,
+    actionLabel: String? = null, onAction: (() -> Unit)? = null
+) {
     Column {
         // ★返回键：圆形玻璃按钮 + 实心箭头图标，符合 Liquid 设计语言
         Box(
@@ -210,7 +213,17 @@ private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit) {
             Icon(Icons.Filled.ArrowBack, "返回", tint = Ink, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Text(title, fontSize = Type.TITLE, fontWeight = FontWeight.Bold, color = Ink)
+        // ★标题行：标题左、可选动作按钮（如「总结」）右
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontSize = Type.TITLE, fontWeight = FontWeight.Bold,
+                color = Ink, modifier = Modifier.weight(1f))
+            if (actionLabel != null && onAction != null) {
+                Box(Modifier.clip(RoundedCornerShape(Radii.PILL.dp)).liquidGlassChip(corner = Radii.PILL)
+                    .safeClickable(onClick = onAction).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text(actionLabel, fontSize = Type.TINY, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                }
+            }
+        }
         Spacer(Modifier.height(4.dp))
         Text(subtitle, fontSize = Type.CAPTION, color = InkSecondary)
     }
@@ -391,6 +404,7 @@ private fun LiuYaoResultScreen(
 ) {
     val ctx = LocalContext.current
     var saved by remember { mutableStateOf(false) }
+    var showSummary by remember { mutableStateOf(false) }
     val dark = LocalIsDark.current
     val fc = when (r.fortune) {
         Fortune.GOOD -> if (dark) Palette.successOnDark else Palette.success
@@ -402,7 +416,8 @@ private fun LiuYaoResultScreen(
     LaunchedEffect(Unit) { flip.animateTo(1f, animationSpec = tween(420)) }
 
     PageScaffold {
-        PageHeader("排盘结果", "${r.method} · ${r.lunarText}", onBack)
+        PageHeader("排盘结果", "${r.method} · ${r.lunarText}", onBack,
+            actionLabel = "总结", onAction = { showSummary = true })
         Spacer(Modifier.height(18.dp))
 
         // 主卦卡（翻牌动画 + 40sp 大字卦名 + 吉凶胶囊）—— 与小六壬结果页一致
@@ -423,8 +438,7 @@ private fun LiuYaoResultScreen(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("${r.benUpper}上 ${r.benLower}下 · ${r.palace}宫 · 变卦 ${r.bianName}",
-                fontSize = Type.CAPTION, color = InkSecondary)
+            // ★去掉与红底胶囊重复的「变卦 XXX」文字行，只保留红底标注
             // ★变卦醒目标注（从排盘表底部移到结果行下面）
             if (r.yaos.any { it.moving }) {
                 Spacer(Modifier.height(8.dp))
@@ -480,12 +494,17 @@ private fun LiuYaoResultScreen(
             Box(Modifier.weight(1f)) { GlassButton("再起一卦", onClick = onAgain) }
         }
     }
+    if (showSummary) {
+        SummaryDialog(com.xixi.hiking.nativeapp.divination.DivSummary.ofLiuYao(r, question),
+            onDismiss = { showSummary = false })
+    }
 }
 
 // ═══ 结果页：翻牌动画 + 结构化文案 ═══
 @Composable
 private fun ResultScreen(r: LiuRenResult, who: String, question: String = "", onBack: () -> Unit, onAgain: () -> Unit) {
     val ctx = LocalContext.current
+    var showSummary by remember { mutableStateOf(false) }
     val dark = LocalIsDark.current
     val fc = when (r.result.fortune) {
         Fortune.GOOD -> if (dark) Palette.successOnDark else Palette.success
@@ -496,7 +515,8 @@ private fun ResultScreen(r: LiuRenResult, who: String, question: String = "", on
     LaunchedEffect(Unit) { flip.animateTo(1f, animationSpec = tween(420)) }
 
     PageScaffold {
-        PageHeader("起卦结果", "问卦人：$who · 农历${r.lunarMonth}月${r.lunarDay}日 ${r.shichenName}时", onBack)
+        PageHeader("起卦结果", "问卦人：$who · 农历${r.lunarMonth}月${r.lunarDay}日 ${r.shichenName}时", onBack,
+            actionLabel = "总结", onAction = { showSummary = true })
         Spacer(Modifier.height(18.dp))
 
         // 主卦卡（带翻牌动画）
@@ -587,6 +607,10 @@ private fun ResultScreen(r: LiuRenResult, who: String, question: String = "", on
         Box(Modifier.fillMaxWidth()) { GlassButton("再起一卦", onClick = onAgain, primary = true) }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth()) { GlassButton("返回首页", onClick = onBack) }
+    }
+    if (showSummary) {
+        SummaryDialog(com.xixi.hiking.nativeapp.divination.DivSummary.ofLiuRen(r, question),
+            onDismiss = { showSummary = false })
     }
 }
 
@@ -896,6 +920,29 @@ private fun QuestionPickerCompact(selected: String, onSelect: (String) -> Unit) 
             .padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
             Text(other, fontSize = 12.sp, fontWeight = if (otherOn) FontWeight.Bold else FontWeight.Normal,
                 color = if (otherOn) AccentIndigo else InkSecondary)
+        }
+    }
+}
+
+/** 总结弹窗：把排盘翻译成大白话三句话（这事怎么样 / 关键看什么 / 建议怎么做） */
+@Composable
+private fun SummaryDialog(lines: List<com.xixi.hiking.nativeapp.divination.SummaryLine>, onDismiss: () -> Unit) {
+    com.xixi.hiking.nativeapp.ui.GlassOverlay(onDismiss = onDismiss, maxWidthFraction = 0.90f, corner = 20) {
+        Column {
+            Text("一句话总结", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(4.dp))
+            Text("按你所问的事，把结果翻译成大白话", fontSize = 11.sp, color = InkMuted)
+            Spacer(Modifier.height(14.dp))
+            lines.forEach { line ->
+                Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(12.dp)) {
+                    Text(line.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                    Spacer(Modifier.height(6.dp))
+                    Text(line.text, fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("传统术数娱乐参考，不构成决策依据。", fontSize = 10.sp, color = InkMuted)
         }
     }
 }
