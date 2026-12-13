@@ -17,6 +17,10 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.1.10", "2026-12-13",
+            fixed = listOf("修复紫微命盘格子文字重叠：原来用 Box 导致宫位名与星曜名叠在一起，改 Column 竖排并允许自动撑高"),
+            optimized = listOf("空宫明确标注「（空宫）」，星曜逐行显示；加命盘数据自检测试（12宫唯一/14星守恒）")),
+
         DivVersionNote("v1.0.1.9", "2026-12-13",
             fixed = listOf(
                 "修复农历年份错乱（显示0018年、紫微命盘乱）：ICU 的 YEAR 是甲子周期序号(1-60)，改用 EXTENDED_YEAR 取真实农历年",

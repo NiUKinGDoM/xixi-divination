@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.1.9",
-  "version": "1.0.1.9",
-  "apk": "xixi-divination-1.0.1.9.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.9/xixi-divination-1.0.1.9.apk",
-  "notes": "【优化】\n- 运势解读大幅扩充：八字9项（四柱六亲/十神/五行分布/大运/流年）、紫微17项（命身宫+十二宫逐宫+大限+流年四化），每项标注依据\n- 合盘解读扩充为有依据的分项分析 + 5条具体总结\n",
-  "published": "2026-12-13T17:02:17+08:00"
+  "tag": "v1.0.1.10",
+  "version": "1.0.1.10",
+  "apk": "xixi-divination-1.0.1.10.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.1.10/xixi-divination-1.0.1.10.apk",
+  "notes": "【修复】\n- 修复紫微命盘格子文字重叠：原来用 Box 导致宫位名与星曜名叠在一起，改 Column 竖排并允许自动撑高\n【优化】\n- 空宫明确标注「（空宫）」，星曜逐行显示；加命盘数据自检测试（12宫唯一/14星守恒）\n",
+  "published": "2026-12-13T17:12:15+08:00"
 }

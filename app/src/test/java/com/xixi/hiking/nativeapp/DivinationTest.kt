@@ -372,6 +372,19 @@ class DivinationTest {
     }
 
     @Test
+    fun ziwei_palaceGridDataIsSound() {
+        // 命盘 12 宫数据自检：每宫都有独立星曜列表，不重叠不丢失（UI 布局由 Box→Column 修正）
+        val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
+        val c = z.cast("丙", 5, 15, 6, "测试")
+        assertEquals(12, c.palaces.size)
+        assertEquals(12, c.palaces.map { it.branch }.toSet().size)  // 12地支唯一
+        assertEquals(12, c.palaces.map { it.name }.toSet().size)    // 12宫名唯一
+        assertEquals(14, c.palaces.sumOf { it.stars.size })        // 主星总数守恒
+        // 每宫星曜独立（无同宫重复星）
+        c.palaces.forEach { assertEquals(it.stars.size, it.stars.toSet().size) }
+    }
+
+    @Test
     fun hepan_usesDocumentedRules() {
         val e = com.xixi.hiking.nativeapp.divination.HePanEngine
         // 甲己五合、子丑六合为有据可查的传统规则

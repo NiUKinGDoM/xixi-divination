@@ -137,13 +137,22 @@ private fun ZiWeiPanel(p: DivProfile) {
             Row(Modifier.fillMaxWidth()) {
                 for (col in 0..2) {
                     val palace = c.palaces[row * 3 + col]  // 子..亥 顺序
-                    Box(Modifier.weight(1f).height(76.dp).padding(3.dp)
+                    // ★原来是 Box：多个 Text 默认重叠堆在左上角，宫位名和星曜名互相盖住！
+                    //   改 Column 竖排；heightIn(min) 让多星宫自动撑开，不被固定高度裁掉。
+                    Column(Modifier.weight(1f).heightIn(min = 76.dp).padding(3.dp)
                         .clip(RoundedCornerShape(Radii.INPUT.dp)).glassPanel(corner = Radii.INPUT)
-                        .padding(6.dp)) {
-                        Text("${palace.branch}·${palace.name}", fontSize = 9.sp, color = InkMuted)
-                        Spacer(Modifier.height(3.dp))
-                        Text(palace.stars.take(3).joinToString(" "), fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold, color = AccentIndigo, lineHeight = 13.sp)
+                        .padding(horizontal = 6.dp, vertical = 7.dp)) {
+                        Text("${palace.branch}·${palace.name}", fontSize = 9.sp, color = InkMuted,
+                            maxLines = 1)
+                        Spacer(Modifier.height(4.dp))
+                        if (palace.stars.isEmpty()) {
+                            Text("（空宫）", fontSize = 9.sp, color = InkMuted, lineHeight = 12.sp)
+                        } else {
+                            palace.stars.take(4).forEach { star ->
+                                Text(star, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                    color = AccentIndigo, lineHeight = 13.sp, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }
