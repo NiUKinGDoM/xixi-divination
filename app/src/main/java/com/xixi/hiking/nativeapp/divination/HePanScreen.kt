@@ -87,31 +87,21 @@ fun HePanScreen(onBack: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 val points = if (tab == 0) HePanEngine.ofBaZi(charts.first, charts.third)
                              else HePanEngine.ofZiWei(charts.second, charts.fourth)
-                points.forEach { p ->
-                    Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(14.dp)) {
-                        Text(p.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
-                        Spacer(Modifier.height(6.dp))
-                        Text(p.text, fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Text(p.basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                }
+                InsightList(points.map { Triple(it.title, it.text, it.basis) })
                 // 大白话总结
                 val summary = HePanEngine.summary(
                     HePanEngine.ofBaZi(charts.first, charts.third),
                     HePanEngine.ofZiWei(charts.second, charts.fourth)
                 )
-                Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(14.dp)) {
-                    Text("一句话总结", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink)
-                    Spacer(Modifier.height(8.dp))
-                    summary.forEachIndexed { i, s ->
-                        Text("${i+1}. $s", fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text("传统术数娱乐参考，不构成婚恋决策依据。", fontSize = 10.sp, color = InkMuted)
-                }
+                Spacer(Modifier.height(6.dp))
+                InsightList(
+                    summary.mapIndexed { i, s ->
+                        Triple(listOf("缘分底色", "相处角色", "能量分配", "理想型对位", "雷区").getOrNull(i) ?: "要点${i+1}", s, "")
+                    },
+                    title = "一句话总结"
+                )
+                Spacer(Modifier.height(4.dp))
+                Text("传统术数娱乐参考，不构成婚恋决策依据。", fontSize = 10.sp, color = InkMuted)
             }
         }
     }

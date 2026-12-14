@@ -133,7 +133,9 @@ object LiuYaoEngine {
         val sum = y + month + day
         val upperIdx = (sum % 8)
         val lowerIdx = ((sum + t) % 8)
-        val movingIdx = ((sum + t) % 6)              // 动爻（0-based，初爻起）
+        // 梅花易数动爻：余1动初爻…余5动五爻、余0当6动上爻。
+        // lines[0]=初爻（0-based），故减1；余0时 (0-1+6)%6=5 正好是上爻。
+        val movingIdx = ((sum + t - 1) % 6 + 6) % 6
 
         // 八卦按先天序：乾1兑2离3震4巽5坎6艮7坤8（余0当8）
         val order = listOf("乾", "兑", "离", "震", "巽", "坎", "艮", "坤")

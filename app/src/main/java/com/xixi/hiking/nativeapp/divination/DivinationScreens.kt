@@ -592,11 +592,20 @@ private fun ResultScreen(r: LiuRenResult, who: String, question: String = "", on
         TextCard("类象", r.result.image)
 
         Spacer(Modifier.height(14.dp))
-        SectionTitle("分问事")
-        Spacer(Modifier.height(8.dp))
-        r.result.matters.forEach { m ->
-            TextCard(text = m)
-            Spacer(Modifier.height(8.dp))
+        // 分问事：合并成一张卡，每条带彩色圆点，不再一条一个卡刷屏
+        Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
+            Text("分问事", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.height(10.dp))
+            r.result.matters.forEach { m ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                    Box(Modifier.size(6.dp).clip(RoundedCornerShape(3.dp))
+                        .background(AccentIndigo.copy(alpha = 0.7f))
+                        .align(Alignment.Top))
+                    Spacer(Modifier.width(10.dp))
+                    Text(m, fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp,
+                        modifier = Modifier.weight(1f))
+                }
+            }
         }
 
         Spacer(Modifier.height(16.dp))

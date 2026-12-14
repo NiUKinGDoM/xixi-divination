@@ -8,11 +8,11 @@ package com.xixi.hiking.nativeapp.divination
  */
 
 private val QIN_XIANG = mapOf(
-    "父母" to "长辈、文书、房产、庇护、辛劳",
-    "兄弟" to "同辈、朋友、竞争、劫财、助力",
-    "子孙" to "子女、福气、技艺、享乐、克官",
-    "妻财" to "钱财、妻室、货物、资源、可求之物",
-    "官鬼" to "事业、官职、丈夫、病灾、官司、压力"
+    "父母" to "长辈文书、房产、庇护",
+    "兄弟" to "同辈朋友、竞争分利",
+    "子孙" to "子女福气、技艺解忧",
+    "妻财" to "钱财资源、男命妻室",
+    "官鬼" to "事业压力、女命丈夫、病讼"
 )
 
 /** 我（宫五行）与某爻地支五行的关系 */
@@ -118,15 +118,21 @@ fun overallAnalysis(r: LiuYaoResult, question: String = ""): List<String> {
 
     // ★问事聚焦：按用户所选类型锁定用神六亲，不再泛泛而谈
     val qs = DivQuestions.of(question)
-    val yongShen = qs?.yongShen ?: ""
-    if (qs != null && yongShen.isNotBlank()) {
-        val matches = r.yaos.mapIndexed { i, y -> i to y }.filter { it.second.liuQin == yongShen }
-        val head = if (matches.isEmpty()) "卦中无${yongShen}爻（用神不上卦，事多不顺或需待时）"
-        else "用神${yongShen}在卦 ${matches.size} 处（${matches.joinToString("、") { "第${it.first+1}爻" }}）"
-        out += "所问「${qs.label}」：${qs.hint}。$head。"
+    // 感情问事男女用神不同，程序未读性别，两个都列出来，用户自己对号
+    val yongShens = if (question == "感情婚姻") listOf("妻财", "官鬼") else listOfNotNull(qs?.yongShen?.takeIf { it.isNotBlank() })
+    if (qs != null && yongShens.isNotEmpty()) {
+        val detail = yongShens.joinToString("；") { ys ->
+            val m = r.yaos.mapIndexed { i, y -> i to y }.filter { it.second.liuQin == ys }
+            if (m.isEmpty()) "$ys 不上卦（此事需待时或另寻突破口）"
+            else "$ys 在${m.joinToString("、") { "第${it.first+1}爻" }}"
+        }
+        out += "所问「${qs.label}」用神：${detail}。" +
+               (if (question == "感情婚姻") "男问看妻财、女问看官鬼，按自己性别取。" else "")
     } else if (qs != null) {
         out += "所问「${qs.label}」：${qs.hint}。"
     }
+    // 后续旺衰判断用第一用神
+    val yongShen = yongShens.firstOrNull() ?: ""
 
     val shiYao = r.yaos[r.shi - 1]
     val yingYao = r.yaos[r.ying - 1]

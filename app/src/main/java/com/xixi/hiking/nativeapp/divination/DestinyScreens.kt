@@ -255,19 +255,11 @@ private fun SevenDayPanel(days: List<DestinyConclusion.Day>, b: BaZiEngine.BaZi)
 
 @Composable
 private fun DestinyLines(lines: List<Triple<String, String, String>>, title: String = "运势解读") {
-    Column(Modifier.fillMaxWidth().glassPanel(corner = Radii.CARD).padding(16.dp)) {
-        Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+    Column(Modifier.fillMaxWidth()) {
+        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(10.dp))
-        lines.forEach { (heading, body, basis) ->
-            Text(heading, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
-            Spacer(Modifier.height(5.dp))
-            Text(body, fontSize = 13.sp, color = InkSecondary, lineHeight = 20.sp)
-            if (basis.isNotBlank()) {
-                Spacer(Modifier.height(5.dp))
-                Text(basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
-            }
-            Spacer(Modifier.height(14.dp))
-        }
+        InsightList(lines)
+        Spacer(Modifier.height(2.dp))
         Text("传统术数娱乐参考，不构成决策依据。", fontSize = 10.sp, color = InkMuted)
     }
 }

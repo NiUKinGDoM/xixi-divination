@@ -17,6 +17,16 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.2.5", "2026-12-15",
+            fixed = listOf(
+                "六爻时间起卦动爻位置错误（梅花易数余1动初爻、余0当6动上爻，旧版整体偏移1位）",
+                "六爻感情问事用神未区分男女：现在同时列妻财与官鬼并注明男看财女看官"
+            ),
+            optimized = listOf(
+                "全部解读统一为彩色编号卡片（八字/紫微/合盘/六爻整体分析），一眼看清条数与层次",
+                "六爻每爻解读加标题条（第几爻+六亲+动静），分问事合并为单卡圆点列表"
+            )),
+
         DivVersionNote("v1.0.2.4", "2026-12-15",
             fixed = listOf(
                 "设置页补上隐私政策/免责声明/支持作者入口（之前是死代码，软件里点不到）",

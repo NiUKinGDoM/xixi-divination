@@ -401,6 +401,33 @@ class DivinationTest {
     }
 
     @Test
+    fun liuyao_timeCastMovingYaoIsCorrect() {
+        val e = com.xixi.hiking.nativeapp.divination.LiuYaoEngine
+        // 梅花易数：年+月+日+时 除以6，余1动初爻、余0当6动上爻。
+        // 挑几组让 (y+m+d+t)%6 分别为 1 和 0，核对动爻位置。
+        var checkedOne = false
+        var checkedZero = false
+        for (y in 2020..2026) for (m in 1..12) for (d in 1..28) for (h in 0..11) {
+            val ynum = ((y - 4) % 12 + 12) % 12 + 1
+            val rem = (ynum + m + d + h + 1) % 6   // t=h+1
+            if (rem == 1 && !checkedOne) {
+                val r = e.castByTime(y, m, d, h)
+                assertTrue("余1应动初爻(index0)，实际${r.yaos.indexOfFirst { it.moving }}",
+                    r.yaos.indexOfFirst { it.moving } == 0)
+                checkedOne = true
+            }
+            if (rem == 0 && !checkedZero) {
+                val r = e.castByTime(y, m, d, h)
+                assertTrue("余0应动上爻(index5)，实际${r.yaos.indexOfFirst { it.moving }}",
+                    r.yaos.indexOfFirst { it.moving } == 5)
+                checkedZero = true
+            }
+            if (checkedOne && checkedZero) return
+        }
+        assertTrue(checkedOne && checkedZero)
+    }
+
+    @Test
     fun cityData_coversShaanxiAndMajorCities() {
         val d = com.xixi.hiking.nativeapp.divination.CityData
         // 陕西10地市必须齐全（用户重点要求）

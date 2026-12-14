@@ -302,23 +302,26 @@ fun LiuYaoResultView(r: LiuYaoResult, question: String = "") {
                 Spacer(Modifier.weight(1f))
                 if (mark.isNotBlank()) Text(mark, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
             }
-            // ★每爻逐条解读（字号放大，独立成段便于阅读）
-            Text(yaoAnalysis(y, idx, r.palace), fontSize = 14.sp, color = InkSecondary,
-                lineHeight = 21.sp, modifier = Modifier.padding(start = 20.dp, bottom = 8.dp))
+            // ★每爻逐条解读：独立浅底块，标题点明「第几爻 + 六亲 + 动静」
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, bottom = 8.dp)
+                .clip(RoundedCornerShape(Radii.INPUT.dp))
+                .background(InkMuted.copy(alpha = 0.06f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                Text("第${idx + 1}爻 · ${y.liuQin}${if (y.moving) " · 动爻" else " · 静爻"}${if (mark.isNotBlank()) " · $mark" else ""}",
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AccentIndigo)
+                Spacer(Modifier.height(4.dp))
+                Text(yaoAnalysis(y, idx, r.palace), fontSize = 13.sp, color = InkSecondary, lineHeight = 19.sp)
+            }
         }
         Spacer(Modifier.height(14.dp))
 
         // ★整体分析（卦象 / 动爻 / 世应 / 变卦走向）
         //   变卦醒目标注已移到结果页顶部主卦卡的结果行下面
-        Text("整体分析", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Spacer(Modifier.height(8.dp))
-        overallAnalysis(r, question).forEach { line ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                Text("· ", fontSize = 14.sp, color = AccentIndigo)
-                Text(line, fontSize = 14.sp, color = InkSecondary, lineHeight = 21.sp,
-                    modifier = Modifier.weight(1f))
-            }
-        }
+        InsightList(
+            overallAnalysis(r, question).mapIndexed { i, s ->
+                Triple(listOf("卦象", "动爻", "世应", "变卦走向", "用神").getOrNull(i) ?: "要点${i+1}", s, "")
+            },
+            title = "整体分析"
+        )
         Spacer(Modifier.height(8.dp))
         Text("以上为传统象理提示，仅供娱乐参考，不构成决策依据。",
             fontSize = 12.sp, color = InkMuted, lineHeight = 18.sp)
