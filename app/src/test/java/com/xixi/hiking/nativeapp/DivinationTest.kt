@@ -470,6 +470,21 @@ class DivinationTest {
     }
 
     @Test
+    fun trueSolarTime_dstUsesExactDates() {
+        val t = com.xixi.hiking.nativeapp.divination.TrueSolarTime
+        // 1988 夏令时 4/10–9/11：边界内为真、边界外为假（旧版按4~9月粗判会误伤）
+        assertTrue(t.isChinaDst(1988, 4, 10))
+        assertTrue(t.isChinaDst(1988, 9, 11))
+        assertTrue(!t.isChinaDst(1988, 4, 9))
+        assertTrue(!t.isChinaDst(1988, 9, 12))
+        // 1986 首年从 5/4 开始
+        assertTrue(t.isChinaDst(1986, 5, 4))
+        assertTrue(!t.isChinaDst(1986, 4, 12))
+        // 1992 起停止
+        assertTrue(!t.isChinaDst(1992, 7, 1))
+    }
+
+    @Test
     fun fullStars_followDocumentedRules() {
         val z = com.xixi.hiking.nativeapp.divination.ZiWeiEngine
         val f = com.xixi.hiking.nativeapp.divination.ZiWeiFullStars
@@ -516,7 +531,7 @@ class DivinationTest {
         val za = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 5, 15, 6)
         val zb = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("壬", 8, 20, 6)
         val zpts = e.ofZiWei(za, zb)
-        assertEquals(2, zpts.size)
+        assertEquals(3, zpts.size)   // 宫位互参/四化互飞/雷区
         assertTrue(zpts.all { it.basis.startsWith("【依据】") })
         assertEquals(5, e.summary(pts, zpts).size)
     }

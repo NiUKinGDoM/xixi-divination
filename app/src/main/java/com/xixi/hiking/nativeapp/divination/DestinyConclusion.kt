@@ -27,16 +27,18 @@ object DestinyConclusion {
             "这是全盘的定盘星——后面大运流年的好坏，主要看它们是在帮你（喜用）还是耗你（忌神）。",
             "【依据】何建忠旺衰公式 + 扶抑/调候/通关/病药四法")
 
-        out += Line("② 格局与用神取向",
-            "身${if (ys.strength.contains("旺")) "旺宜克泄耗" else if (ys.strength.contains("弱")) "弱宜生扶" else "中和宜流通"}，" +
-            "取【${ys.yongShen}】为用——落到生活里：${elementLife(ys.yongShen)}。" +
-            "调候列出的是${ys.points.firstOrNull { it.title.startsWith("4") }?.text?.take(40) ?: "寒暖平衡"}，寒暖极端时它优先。",
-            "【依据】扶抑法 + 《穷通宝鉴》调候；用神五行对应生活领域为通俗映射")
+        val tiaoHou = ys.points.firstOrNull { it.title.startsWith("4. 调候") }
+        val thStar = tiaoHou?.text?.substringAfter("调候用神为【")?.substringBefore("】") ?: ""
+        out += Line("② 具体怎么做（用神落地）",
+            "身${if (ys.strength.contains("旺")) "旺要泄要耗——别再往里加，往外输出" else if (ys.strength.contains("弱")) "弱要生要扶——先补底子再谈扩张" else "中和——保持流通，别走极端"}。" +
+            "用神取【${ys.yongShen}】：${elementLife(ys.yongShen)}。" +
+            (if (thStar.isNotBlank()) "调候另要【$thStar】（${if (thStar.startsWith("丙") || thStar.startsWith("丁")) "火暖局" else if (thStar.startsWith("壬") || thStar.startsWith("癸")) "水润局" else "调候用神"}），生在寒暖极端时它比扶抑更急。" else ""),
+            "【依据】扶抑法 + 《穷通宝鉴》调候表")
 
         if (dy != null) {
             val dyGod = BaZiEngine.tenGod(b.day.stem, dy.stem)
             out += Line("③ 十年大运（$dy）",
-                "当前第${dyStep}步大运「$dy」，十神${dyGod}——${dynastyHint(dyGod)}。" +
+                "当前第${dyStep}步大运「$dy」，十神${dyGod}——${dynastyHint(dyGod)}" +
                 "大运是十年主线：${if (ys.yongShen == BaZiEngine.STEM_ELEMENT[dy.stem]) "大运天干正是你的用神，这十年相对顺。"
                                     else if (ys.jiShen == BaZiEngine.STEM_ELEMENT[dy.stem]) "大运天干是你的忌神，这十年需多费力。"
                                     else "大运五行非直接喜忌，看流年引动。"}",
@@ -50,14 +52,14 @@ object DestinyConclusion {
             "流年「$ln」，天干对你为${lnGod}。${dynastyHint(lnGod)}" +
             "\n与用神的关系：${if (ys.yongShen == BaZiEngine.STEM_ELEMENT[ln.stem]) "流年天干为用神，今年是相对发力的一年。"
                               else if (ys.jiShen == BaZiEngine.STEM_ELEMENT[ln.stem]) "流年天干为忌神，今年宜守、别硬冲。"
-                              else "流年非直接喜忌，随大运走。"}。具体应事看全局，不单断。",
+                              else "流年非直接喜忌，随大运走。"}",
             "【依据】流年干支十神 + 与用神/忌神五行比对")
 
-        out += Line("⑤ 给你的三句话",
-            "1）认清用神【${ys.yongShen}】：顺势的领域更容易出结果。\n" +
-            "2）${if (dy != null) "大运${dy}定十年基调，" else ""}流年只是当年的触发，别被单年情绪带跑。\n" +
-            "3）术数是传统文化参考，重大决定靠现实条件与专业意见。",
-            "【依据】以上四条的归纳；不构成投资、婚恋、医疗决策依据")
+        out += Line("⑤ 直接给三件能做的事",
+            "1）往【${ys.yongShen}】的方向使劲：${elementLife(ys.yongShen).substringBefore("（")}——这是你投入产出比最高的领域。\n" +
+            "2）避开【${ys.jiShen}】的坑：${elementLife(ys.jiShen).substringBefore("（")}方面别硬来，越用力越拧巴。\n" +
+            "3）${if (dy != null) "大运${dy}这十年盯住${BaZiEngine.tenGod(b.day.stem, dy.stem)}代表的事，" else "早年阶段先把根基打牢，"}别被某一年的流年情绪带跑。",
+            "【依据】用神/忌神的十神落地；术数参考，重大决定靠现实条件")
         return out
     }
 
@@ -104,11 +106,12 @@ object DestinyConclusion {
             } + "。化禄助益、化权主导、化科名声、化忌留心——重点看化忌飞进哪个宫。",
             "【依据】流年地支定宫、天干起四化")
 
-        out += Line("⑤ 给你的三句话",
-            "1）先看命宫${if (ming.isNotEmpty()) ming.first() else "对宫"}，那是你最稳定的行为底色。\n" +
-            "2）${if (dx != null) "大限${dx.name}是十年场景，" else ""}流年四化是当年的触发点。\n" +
-            "3）宫位互参与四化提示关系动态，不替代现实沟通与努力。",
-            "【依据】以上四条归纳；传统文化娱乐参考")
+        val jiStar = hua.entries.firstOrNull { it.value == "化忌" }?.key
+        out += Line("⑤ 直接给三件能做的事",
+            "1）你的底色是${if (ming.isNotEmpty()) ming.first() else "迁移宫对宫星"}——${if (ming.isNotEmpty()) starBrief(ming.first()) else "环境对你影响大，主动选环境"}，顺着它做事最省力。\n" +
+            "2）${if (dx != null) "这十年场景在${dx.name}宫(${palaceRole(dx.name)})，把主要精力放这里。" else "早年先打基础，别急着定型。"}\n" +
+            "3）今年${if (jiStar != null) "$jiStar 化忌落在${c.palaces.firstOrNull { it.stars.contains(jiStar) }?.name ?: "主星外"}宫，那块领域少较真、多确认。" else "四化无化忌进主星，按既定节奏走就行。"}",
+            "【依据】命宫底色 + 大限宫位 + 流年化忌")
         return out
     }
 

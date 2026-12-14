@@ -58,6 +58,25 @@ object TrueSolarTime {
     val CITY_LONGITUDE: Map<String, Double> get() = CityData.BY_NAME
 
     /**
+     * 中国夏令时判定（1986-1991）。日期来自国务院办公厅通知与万年历，多源一致：
+     * 1986-05-04~09-14 / 1987-04-12~09-13 / 1988-04-10~09-11 /
+     * 1989-04-16~09-17 / 1990-04-15~09-16 / 1991-04-14~09-15。
+     * 夏令时中出生者钟表时间需减 1 小时才是标准时。
+     */
+    fun isChinaDst(year: Int, month: Int, day: Int): Boolean {
+        val md = month * 100 + day
+        return when (year) {
+            1986 -> md in 504..914
+            1987 -> md in 412..913
+            1988 -> md in 410..911
+            1989 -> md in 416..917
+            1990 -> md in 415..916
+            1991 -> md in 414..915
+            else -> false
+        }
+    }
+
+    /**
      * 完整校正。city 为空或不在表中、birthMinute<0 → 返回 corrected=false（不校正，标注）。
      * 1986-1991 夏令时：若 clockMinute 是当时钟表时间，先减60分（本程序按此口径）。
      */
@@ -70,10 +89,9 @@ object TrueSolarTime {
         if (birthMinute < 0 || longitude == null) {
             return Result(birthMinute, birthMinute, 0.0, 0.0, 0, originalIdx, originalIdx, false, false)
         }
-        // ① 夏令时还原（1986-1991 中国大陆，4月中旬~9月中旬，简化按整年处理会误伤；
-        //    这里只在 4..9 月扣 1 小时，且明确标注口径）
+        // ① 夏令时还原：1986-1991 中国大陆，按国务院/万年历公布的逐年准确起止日扣 1 小时
         var clock = birthMinute
-        if (year in 1986..1991 && month in 4..9) clock -= 60
+        if (isChinaDst(year, month, day)) clock -= 60
         // ② 经度校正
         val lonMin = (longitude - 120.0) * 4.0
         // ③ 均时差

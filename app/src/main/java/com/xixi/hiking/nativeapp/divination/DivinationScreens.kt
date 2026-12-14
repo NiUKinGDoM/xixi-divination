@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.HistoryEdu
@@ -696,6 +698,9 @@ private fun SettingsScreen(
     var confirmingDelete by remember { mutableStateOf<DivProfile?>(null) }
     var showChangelog by remember { mutableStateOf(false) }
     var showMethodInfo by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
+    var showDisclaimer by remember { mutableStateOf(false) }
+    var showSupport by remember { mutableStateOf(false) }
 
     fun persist(list: List<DivProfile>) {
         profiles = list
@@ -796,11 +801,29 @@ private fun SettingsScreen(
                 title = "检测更新", desc = "检查新版本并在线更新", topGap = 10,
                 onClick = onCheckUpdate
             )
+            SettingsItem(
+                icon = Icons.Filled.Security,
+                title = "隐私政策", desc = "数据存在哪、是否联网、你的权利", topGap = 10,
+                onClick = { showPrivacy = true }
+            )
+            SettingsItem(
+                icon = Icons.Filled.Gavel,
+                title = "免责声明", desc = "术数娱乐定位、不承诺准确、责任边界", topGap = 10,
+                onClick = { showDisclaimer = true }
+            )
+            SettingsItem(
+                icon = Icons.Filled.Favorite,
+                title = "支持作者", desc = "功能全免费，自愿打赏", topGap = 10,
+                onClick = { showSupport = true }
+            )
         }
     }
 
     if (showChangelog) DivChangelogDialog(onDismiss = { showChangelog = false })
     if (showMethodInfo) MethodInfoDialog(onDismiss = { showMethodInfo = false })
+    if (showPrivacy) com.xixi.hiking.nativeapp.ui.settings.PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
+    if (showDisclaimer) com.xixi.hiking.nativeapp.ui.settings.DisclaimerDialog(onDismiss = { showDisclaimer = false })
+    if (showSupport) com.xixi.hiking.nativeapp.ui.settings.SupportDialog(onDismiss = { showSupport = false })
 
     editing?.let { p ->
         ProfileEditDialog(

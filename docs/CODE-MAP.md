@@ -15,19 +15,19 @@
 | `data/Trace.kt` | 77 |  |
 | `data/Updater.kt` | 217 |  |
 | `divination/BaZiEngine.kt` | 191 |  |
-| `divination/BaZiYongShen.kt` | 197 |  |
+| `divination/BaZiYongShen.kt` | 201 |  |
 | `divination/CityData.kt` | 115 |  |
 | `divination/CityPicker.kt` | 77 | `CityPicker` |
-| `divination/DestinyConclusion.kt` | 185 |  |
+| `divination/DestinyConclusion.kt` | 188 |  |
 | `divination/DestinyScreens.kt` | 274 | `DestinyScreen`、`BaZiPanel`、`ZiWeiPanel`、`SevenDayPanel`、`DestinyLines` |
-| `divination/DestinySummary.kt` | 243 |  |
-| `divination/DivChangelog.kt` | 212 |  |
+| `divination/DestinySummary.kt` | 235 |  |
+| `divination/DivChangelog.kt` | 223 |  |
 | `divination/DivChangelogDialog.kt` | 125 | `DivChangelogDialog`、`GroupLabel`、`Line` |
 | `divination/DivRecordStore.kt` | 72 |  |
 | `divination/DivRecordsScreen.kt` | 135 | `DivRecordsScreen` |
 | `divination/DivSummary.kt` | 98 |  |
-| `divination/DivinationScreens.kt` | 1109 | `formatLunarBirthday`、`DivinationApp`、`PageHeader`、`PageScaffold`、`SectionTitle`、`HomeScreen`、`EntryCard`、`CastScreen` … |
-| `divination/HePanEngine.kt` | 212 |  |
+| `divination/DivinationScreens.kt` | 1132 | `formatLunarBirthday`、`DivinationApp`、`PageHeader`、`PageScaffold`、`SectionTitle`、`HomeScreen`、`EntryCard`、`CastScreen` … |
+| `divination/HePanEngine.kt` | 191 |  |
 | `divination/HePanScreen.kt` | 156 | `HePanScreen`、`ProfileChips`、`buildCharts` |
 | `divination/LiuRenEngine.kt` | 170 |  |
 | `divination/LiuYaoAnalysis.kt` | 173 | `relation`、`huaLiuQin`、`yaoAnalysis`、`wangShuai`、`overallAnalysis` |
@@ -37,7 +37,7 @@
 | `divination/LunarCalendar.kt` | 72 |  |
 | `divination/LunarDatePicker.kt` | 121 | `LunarDatePicker`、`StepRow`、`ArrowBtn` |
 | `divination/ProfileStore.kt` | 87 |  |
-| `divination/TrueSolarTime.kt` | 104 |  |
+| `divination/TrueSolarTime.kt` | 122 |  |
 | `divination/ZiWeiEngine.kt` | 176 |  |
 | `divination/ZiWeiFullStars.kt` | 232 |  |
 | `ui/AppChrome.kt` | 1091 | `pillScale`、`TabsItems`、`GlassBottomBar`、`featherAlpha`、`featherBrush`、`TopGlassBar`、`FpsPill`、`rememberFps` … |
@@ -62,4 +62,4 @@
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 57 个文件、14271 行**
+**合计 57 个文件、14301 行**
