@@ -88,18 +88,10 @@ fun HePanScreen(onBack: () -> Unit) {
                 val points = if (tab == 0) HePanEngine.ofBaZi(charts.first, charts.third)
                              else HePanEngine.ofZiWei(charts.second, charts.fourth)
                 InsightList(points.map { Triple(it.title, it.text, it.basis) })
-                // 大白话总结
-                val summary = HePanEngine.summary(
-                    HePanEngine.ofBaZi(charts.first, charts.third),
-                    HePanEngine.ofZiWei(charts.second, charts.fourth)
-                )
+                // 大白话总结：用结构化 verdict，与正文同源，不再猜字符串
+                val v = HePanEngine.verdict(charts.first, charts.third, charts.second, charts.fourth)
                 Spacer(Modifier.height(6.dp))
-                InsightList(
-                    summary.mapIndexed { i, s ->
-                        Triple(listOf("缘分底色", "相处角色", "能量分配", "理想型对位", "雷区").getOrNull(i) ?: "要点${i+1}", s, "")
-                    },
-                    title = "一句话总结"
-                )
+                InsightList(v.allFields.map { (h, t) -> Triple(h, t, "") }, title = "一句话总结")
                 Spacer(Modifier.height(4.dp))
                 Text("传统术数娱乐参考，不构成婚恋决策依据。", fontSize = 10.sp, color = InkMuted)
             }

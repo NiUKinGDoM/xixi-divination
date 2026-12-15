@@ -172,19 +172,82 @@ object HePanEngine {
         )
     }
 
-    /** 总结：基于上面的判断，不再用关键词拼套话 */
+    /** 结构化判定：summary 与正文共用同一份结论，杜绝字符串匹配出错 */
+    data class Verdict(
+        val day: String, val role: String, val five: String,
+        val xing: String, val ji: String,
+        val allFields: List<Pair<String, String>>   // 卡片标题 + 结论
+    )
+
+    fun verdict(a: BaZiEngine.BaZi, b: BaZiEngine.BaZi,
+                ca: ZiWeiEngine.ZiWeiChart, cb: ZiWeiEngine.ZiWeiChart): Verdict {
+        // 日柱
+        val ganHe = GAN_HE[a.day.stem] == b.day.stem
+        val zhiHe = LIU_HE[a.day.branch] == b.day.branch
+        val zhiChong = LIU_CHONG[a.day.branch] == b.day.branch
+        val day = when {
+            ganHe && zhiHe -> "天干地支双合，是传统合婚里最理想的组合——吸引力和默契都在。"
+            ganHe && zhiChong -> "天干合、日支冲：人互相吸引，过日子容易顶牛。"
+            ganHe -> "天干合住，有缘分；日子顺不顺靠磨合。"
+            zhiHe -> "日支合，生活合拍；精神层面要自己找共鸣。"
+            zhiChong -> "日支冲，生活习惯和节奏容易拧，是这组最该注意的。"
+            else -> "日柱无合无冲，缘分平，靠其他条件推动。"
+        }
+        // 十神角色
+        val asb = BaZiEngine.tenGod(a.day.stem, b.day.stem)
+        val bsa = BaZiEngine.tenGod(b.day.stem, a.day.stem)
+        val role = if (asb == bsa) "两人给彼此的角色感一样（都是$asb），相处对称、少错位。"
+                   else "A 看 B 是$asb、B 看 A 是$bsa，角色感不同——把各自的位置说开，别猜。"
+        // 五行
+        val ea = BaZiEngine.STEM_ELEMENT[a.day.stem] ?: "木"
+        val eb = BaZiEngine.STEM_ELEMENT[b.day.stem] ?: "木"
+        val five = when {
+            SHENG_OF[ea] == eb && SHENG_OF[eb] == ea -> "五行互生（$ea↔$eb），互相滋养，最省力的组合。"
+            SHENG_OF[ea] == eb -> "$ea 生 $eb：A 付出多，要防 A 长期透支。"
+            SHENG_OF[eb] == ea -> "$eb 生 $ea：B 付出多，要防 B 长期透支。"
+            KE_OF[ea] == eb || KE_OF[eb] == ea -> "$ea 与 $eb 相克，有吸引也有摩擦，分歧时找个中立视角。"
+            else -> "同为$ea，理解成本低，但容易一起偏。"
+        }
+        // 宫位对位（正文判定同款：重合/不重合）
+        val aSp = ca.palaces.first { it.name == "夫妻" }.stars
+        val bSp = cb.palaces.first { it.name == "夫妻" }.stars
+        val bMing = cb.mingStars(); val aMing = ca.mingStars()
+        val hitA = aSp.any { bMing.contains(it) }; val hitB = bSp.any { aMing.contains(it) }
+        val xing = when {
+            aSp.isEmpty() && bSp.isEmpty() -> "两人夫妻宫都无主星，没有固定理想型，相处弹性大。"
+            hitA && hitB -> "双方都对上了对方的气质，第一眼容易有好感。"
+            hitA -> "A 对上了期待，B 没对上——A 更容易先动心。"
+            hitB -> "B 对上了期待，A 没对上——B 更容易先动心。"
+            else -> "谁都没对上对方，别拿想象套人，看真实的他。"
+        }
+        // 化忌雷区
+        val jiList = (ZiWeiEngine.siHua(ca.yearStem).entries + ZiWeiEngine.siHua(cb.yearStem).entries)
+            .filter { it.value == "化忌" }.mapNotNull { (star, _) ->
+                val pa = ca.palaces.firstOrNull { it.stars.contains(star) }
+                val pb = cb.palaces.firstOrNull { it.stars.contains(star) }
+                "$star→${pa?.name ?: pb?.name ?: "主星外"}"
+            }.distinct()
+        val ji = if (jiList.isEmpty()) "四化没有化忌进主星，关系里少一个明显的较劲点。"
+                 else "化忌落${jiList.joinToString("、")}——这些宫对应的事最容易钻牛角尖，提前讲规则。"
+        return Verdict(day, role, five, xing, ji,
+            listOf("缘分底色" to day, "相处角色" to role, "能量分配" to five,
+                   "理想型对位" to xing, "雷区" to ji))
+    }
+
+    /** 兼容旧调用：只取结论文本，不再做字符串猜测 */
     fun summary(baziPoints: List<Point>, ziweiPoints: List<Point>): List<String> {
-        val day = baziPoints.firstOrNull()?.text ?: ""
-        val role = baziPoints.getOrNull(1)?.text ?: ""
-        val five = baziPoints.getOrNull(2)?.text ?: ""
-        val xing = ziweiPoints.getOrNull(0)?.text ?: ""
-        val ji = ziweiPoints.getOrNull(2)?.text ?: ""
-        return listOf(
-            "① 缘分底色：${day}",
-            "② 相处角色：${role.split("\n").lastOrNull() ?: role}",
-            "③ 能量分配：${five}",
-            "④ 理想型对位：${if (xing.contains("对上")) "对方基本符合你的期待，第一眼容易有好感。" else "对方和你想的不一样，放下预设才看得清。"}",
-            "⑤ 雷区：${if (ji.contains("没有明显")) "没有明显执念点，保持沟通就行。" else "化忌所指的领域是关系里的较劲点，提前讲规则比事后吵强。"}"
-        )
+        // 旧路径没有原始盘，从 Point 正文里提取已判定结论（第一句即可）
+        fun lead(p: Point?) = p?.text?.split("\n")?.firstOrNull()?.trim().orEmpty()
+        val day = lead(baziPoints.getOrNull(0))
+        val role = baziPoints.getOrNull(1)?.text?.split("\n")?.lastOrNull()?.trim().orEmpty()
+        val five = lead(baziPoints.getOrNull(2))
+        val xing = lead(ziweiPoints.getOrNull(0)).let {
+            if (it.contains("没对上")) "谁都没对上对方，别拿想象套人，看真实的他。"
+            else if (it.contains("没对上——")) it
+            else if (it.contains("对上")) "有对上的地方，但要看清是哪一方。"
+            else it
+        }
+        val ji = lead(ziweiPoints.getOrNull(2))
+        return listOf(day, role, five, xing, ji)
     }
 }

@@ -32,27 +32,35 @@ fun InsightCard(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(Radii.CARD.dp))
-            .glassPanel(corner = Radii.CARD)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(tone.color.copy(alpha = 0.07f))   // 整卡淡色底，明显区别于页面
     ) {
-        // 左：编号徽章
-        Box(
-            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(8.dp))
-                .background(tone.color.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("$index", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = tone.color)
-        }
-        Spacer(Modifier.width(12.dp))
-        // 右：标题 + 正文 + 依据
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = tone.color)
-            Spacer(Modifier.height(6.dp))
-            Text(body, fontSize = 13.sp, color = Ink, lineHeight = 20.sp)
-            if (basis.isNotBlank()) {
+        // 左侧 4dp 竖色条：一眼识别分类
+        Box(Modifier.width(4.dp).fillMaxHeight().background(tone.color))
+        Row(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            // 编号徽章：实心色底白字，对比强
+            Box(
+                modifier = Modifier.size(26.dp).clip(RoundedCornerShape(8.dp))
+                    .background(tone.color),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("$index", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    color = androidx.compose.ui.graphics.Color.White)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                // 标题带淡色胶囊底，像小标签
+                Box(Modifier.clip(RoundedCornerShape(6.dp))
+                    .background(tone.color.copy(alpha = 0.14f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = tone.color)
+                }
                 Spacer(Modifier.height(8.dp))
-                Text(basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
+                Text(body, fontSize = 13.sp, color = Ink, lineHeight = 20.sp)
+                if (basis.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(basis, fontSize = 10.sp, color = InkMuted, lineHeight = 14.sp)
+                }
             }
         }
     }

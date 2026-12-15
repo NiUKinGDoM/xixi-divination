@@ -21,39 +21,42 @@ object DestinyConclusion {
         val ln = BaZiEngine.liuNian(year)
         val lnGod = BaZiEngine.tenGod(b.day.stem, ln.stem)
 
-        out += Line("① 命局一句话",
-            "${b.day.stem}日主属${BaZiEngine.STEM_ELEMENT[b.day.stem]}，判为「${ys.strength}」；" +
-            "用神【${ys.yongShen}】、喜神【${ys.xiShen}】、忌神【${ys.jiShen}】。" +
-            "这是全盘的定盘星——后面大运流年的好坏，主要看它们是在帮你（喜用）还是耗你（忌神）。",
-            "【依据】何建忠旺衰公式 + 扶抑/调候/通关/病药四法")
+        val dyEl = dy?.let { BaZiEngine.STEM_ELEMENT[it.stem] }
+        val lnEl = BaZiEngine.STEM_ELEMENT[ln.stem]
+        out += Line("① 你的底盘",
+            "${b.day.stem}日主（${BaZiEngine.STEM_ELEMENT[b.day.stem]}）判${ys.strength}。" +
+            (if (ys.strength.contains("弱")) "你扛不动太多事——" else if (ys.strength.contains("旺")) "你扛得住但容易独断——" else "你比较平衡——") +
+            "补【${ys.yongShen}】最管用，碰【${ys.jiShen}】最费劲。往下每条都围这两样转。",
+            "【依据】何氏旺衰公式 + 扶抑/调候/通关/病药")
 
         val tiaoHou = ys.points.firstOrNull { it.title.startsWith("4. 调候") }
         val thStar = tiaoHou?.text?.substringAfter("调候用神为【")?.substringBefore("】") ?: ""
-        out += Line("② 具体怎么做（用神落地）",
-            "身${if (ys.strength.contains("旺")) "旺要泄要耗——别再往里加，往外输出" else if (ys.strength.contains("弱")) "弱要生要扶——先补底子再谈扩张" else "中和——保持流通，别走极端"}。" +
-            "用神取【${ys.yongShen}】：${elementLife(ys.yongShen)}。" +
-            (if (thStar.isNotBlank()) "调候另要【$thStar】（${if (thStar.startsWith("丙") || thStar.startsWith("丁")) "火暖局" else if (thStar.startsWith("壬") || thStar.startsWith("癸")) "水润局" else "调候用神"}），生在寒暖极端时它比扶抑更急。" else ""),
-            "【依据】扶抑法 + 《穷通宝鉴》调候表")
+        out += Line("② 你现在该补什么",
+            "用【${ys.yongShen}】：${elementLife(ys.yongShen)}。" +
+            (if (thStar.isNotBlank()) "另外你生在${b.month.branch}月，${thStar[0]}对你特别关键——${if ("丙丁".contains(thStar[0])) "暖局" else if ("壬癸".contains(thStar[0])) "润局" else "调候"}，命局偏寒偏燥时它比补${ys.yongShen}更急。" else ""),
+            "【依据】扶抑取用 + 《穷通宝鉴》调候")
 
         if (dy != null) {
             val dyGod = BaZiEngine.tenGod(b.day.stem, dy.stem)
-            out += Line("③ 十年大运（$dy）",
-                "当前第${dyStep}步大运「$dy」，十神${dyGod}——${dynastyHint(dyGod)}" +
-                "大运是十年主线：${if (ys.yongShen == BaZiEngine.STEM_ELEMENT[dy.stem]) "大运天干正是你的用神，这十年相对顺。"
-                                    else if (ys.jiShen == BaZiEngine.STEM_ELEMENT[dy.stem]) "大运天干是你的忌神，这十年需多费力。"
-                                    else "大运五行非直接喜忌，看流年引动。"}",
-                "【依据】大运干支十神 + 与用神/忌神五行比对")
-        } else {
-            out += Line("③ 十年大运", "约${b.startAge}岁起运，当前早年阶段以流年与家庭环境为主。",
-                "【依据】起运按生日至节交接天数折算")
-        }
+            val dyVerdict = when {
+                ys.yongShen == dyEl -> "这十年走的就是你的用神，顺势做，阻力小。"
+                ys.jiShen == dyEl -> "这十年踩在你的忌神上，事要费两遍劲，别硬顶，守好基本盘。"
+                else -> "这十年不帮你也不害你，成绩靠你自己推，大环境中性。"
+            }
+            out += Line("③ 这十年（$dy）",
+                "${dyGod}当头：${dynastyHint(dyGod).trim()}$dyVerdict",
+                "【依据】大运十神 + 与用神忌神比对")
+        } else out += Line("③ 这十年", "约${b.startAge}岁起运，现在还没进大运，先把本事和底子攒起来。",
+            "【依据】起运按生日至节交接折算")
 
-        out += Line("④ $year 流年（$ln）",
-            "流年「$ln」，天干对你为${lnGod}。${dynastyHint(lnGod)}" +
-            "\n与用神的关系：${if (ys.yongShen == BaZiEngine.STEM_ELEMENT[ln.stem]) "流年天干为用神，今年是相对发力的一年。"
-                              else if (ys.jiShen == BaZiEngine.STEM_ELEMENT[ln.stem]) "流年天干为忌神，今年宜守、别硬冲。"
-                              else "流年非直接喜忌，随大运走。"}",
-            "【依据】流年干支十神 + 与用神/忌神五行比对")
+        val lnVerdict = when {
+            ys.yongShen == lnEl -> "今年踩在你的用神上，是该发力的一年，机会来了别缩。"
+            ys.jiShen == lnEl -> "今年踩在忌神上，守比攻划算，别做大决定。"
+            else -> "今年跟你的用忌没直接关系，按大运的节奏走，别被单年情绪牵着。"
+        }
+        out += Line("④ $year 年（$ln）",
+            "${lnGod}当头：${dynastyHint(lnGod).trim()}$lnVerdict",
+            "【依据】流年十神 + 与用神忌神比对")
 
         out += Line("⑤ 直接给三件能做的事",
             "1）往【${ys.yongShen}】的方向使劲：${elementLife(ys.yongShen).substringBefore("（")}——这是你投入产出比最高的领域。\n" +
@@ -75,36 +78,40 @@ object DestinyConclusion {
         val liu = c.palaceOf(lnBranch)
         val hua = ZiWeiEngine.siHua(lnStem)
 
-        out += Line("① 命格一句话",
-            "${c.ju.name}，命宫在${c.mingBranch}" +
-            (if (ming.isEmpty()) "（空宫借对宫看）" else "坐${ming.joinToString("、")}") +
-            "，身宫落${c.shenBranch}。命宫定你是谁、身宫定你后天往哪使劲，两宫合看才是完整底色。",
-            "【依据】命宫/身宫定位 + 五行局 + 主星星性")
+        out += Line("① 你的底盘",
+            "命宫${c.mingBranch}${if (ming.isEmpty()) "空宫" else "坐${ming.joinToString("、")}"}，身宫落${c.shenBranch}。" +
+            if (ming.isEmpty()) "命宫没有固定主星——你受环境影响大，换个圈子就像换个人，主动挑环境比硬改性格管用。"
+            else "你这个人：${ming.joinToString("；") { "$it ${starBrief(it)}" }}。身宫在${c.shenBranch}，后天往这块使劲最不别扭。",
+            "【依据】命宫身宫 + 主星星性")
 
-        out += Line("② 命宫主星的性格提示",
-            if (ming.isEmpty()) "命宫无主星，重点看迁移宫与三方四正——这类盘重环境与后天舞台。"
-            else ming.joinToString("\n") { "· $it：${starBrief(it)}" },
-            "【依据】十四主星传统星性")
+        out += Line("② 你最明显的性格",
+            if (ming.isEmpty()) "没有一颗主星定死你的性格——适应力强，但也容易没主见，得自己立标准。"
+            else ming.joinToString("；") { "$it：${starBrief(it)}" } + "。这几颗混在一起才是你，别只认一颗。",
+            "【依据】十四主星星性")
 
         if (dx != null) {
-            out += Line("③ 十年大限（${dx.name}宫）",
-                "第${step + 1}大限走「${dx.name}」（${palaceRole(dx.name)}），约${c.ju.number + (step-1)*10}岁起。" +
-                (if (dx.stars.isNotEmpty()) "宫内有${dx.stars.joinToString("、")}，这十年主题带${starBrief(dx.stars.first())}的色彩。"
-                 else "宫内无主星，看对宫与三方四正。") +
-                "大限是阶段主题，不是吉凶判决。",
-                "【依据】大限自命宫起每宫十年，阳男阴女顺行")
+            val dxStar = dx.stars.firstOrNull()
+            out += Line("③ 这十年（${dx.name}宫）",
+                "第${step+1}大限走${dx.name}（${palaceRole(dx.name)}），${c.ju.number + (step-1)*10}岁起。" +
+                if (dxStar != null) "宫里${dxStar}——${starBrief(dxStar)}。这十年你的事都绕着「${palaceRole(dx.name)}」转，把重心放这儿。"
+                else "宫里没主星，这十年方向不固定，看对宫借星，变动大——别把路走死。",
+                "【依据】大限每宫十年，阳男阴女顺行")
         } else {
-            out += Line("③ 十年大限", "约${c.ju.number}岁上大限，早年看命宫与家庭。",
-                "【依据】五行局数定起大限年龄")
+            out += Line("③ 这十年", "约${c.ju.number}岁才上大限，现在先把命宫那条底色活扎实。",
+                "【依据】五行局数定起大限")
         }
 
-        out += Line("④ $year 流年（$lnStem$lnBranch · ${liu.name}宫）",
-            "流年落「${liu.name}」，主题偏${palaceRole(liu.name)}。四化：" +
-            hua.entries.joinToString("；") { (star, hn) ->
-                val at = c.palaces.firstOrNull { it.stars.contains(star) }
-                "$star$hn" + (if (at != null) "→${at.name}宫" else "")
-            } + "。化禄助益、化权主导、化科名声、化忌留心——重点看化忌飞进哪个宫。",
-            "【依据】流年地支定宫、天干起四化")
+        val jiPalace = hua.entries.firstOrNull { it.value == "化忌" }?.key?.let { s ->
+            c.palaces.firstOrNull { it.stars.contains(s) }?.name
+        }
+        val luPalace = hua.entries.firstOrNull { it.value == "化禄" }?.key?.let { s ->
+            c.palaces.firstOrNull { it.stars.contains(s) }?.name
+        }
+        out += Line("④ $year 年——哪儿有事",
+            "今年流年进${liu.name}宫，主题是${palaceRole(liu.name)}。" +
+            (if (luPalace != null) "好处落在${luPalace}宫，这块今年有实惠。" else "") +
+            (if (jiPalace != null) "较劲的地方在${jiPalace}宫，那块少钻牛角尖、多确认。" else "没有化忌进主星，今年少一层较劲。"),
+            "【依据】流年落宫 + 四化飞星")
 
         val jiStar = hua.entries.firstOrNull { it.value == "化忌" }?.key
         out += Line("⑤ 直接给三件能做的事",

@@ -562,4 +562,21 @@ class DivinationTest {
         assertTrue(zpts.all { it.basis.startsWith("【依据】") })
         assertEquals(5, e.summary(pts, zpts).size)
     }
+
+    @Test
+    fun hepanSummary_matchesVerdictNotSubstring() {
+        val e = com.xixi.hiking.nativeapp.divination.HePanEngine
+        val a = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(1990, 5, 20, 6, "男")
+        val b = com.xixi.hiking.nativeapp.divination.BaZiEngine.cast(1992, 8, 12, 4, "女")
+        val ca = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("庚", 5, 15, 6)
+        val cb = com.xixi.hiking.nativeapp.divination.ZiWeiEngine.cast("壬", 8, 20, 4)
+        val v = e.verdict(a, b, ca, cb)
+        // verdict 与 summary 的理想型结论方向必须一致：不能一个说没对上、一个说符合期待
+        val s = e.summary(e.ofBaZi(a, b), e.ofZiWei(ca, cb))
+        assertEquals(5, s.size)
+        if (v.xing.contains("没对上")) assertTrue(s[3].contains("没对上"))
+        // 所有字段非空、无自相矛盾的"看"字踢球
+        assertTrue(v.allFields.all { it.second.isNotBlank() })
+        assertTrue(v.allFields.none { it.second.contains("看后天的经营") })
+    }
 }

@@ -59,7 +59,7 @@ object DestinySummary {
             val p = pair.second
             val g = if (i == 2) "日主" else BaZiEngine.tenGod(b.day.stem, p.stem)
             val txt = if (i == 2)
-                "日支${p.branch}是夫妻宫，坐${BRANCH[p.branch]}——另一半给你的感觉偏${elementTrait(BRANCH[p.branch] ?: "木")}。婚姻好不好看这个宫被冲合没有，不能凭一个字定。"
+                "日支${p.branch}是夫妻宫，坐${BRANCH[p.branch]}——另一半给你的感觉偏${elementTrait(BRANCH[p.branch] ?: "木")}。另一半偏这种类型；同一宫若逢冲合，婚恋容易有波折，要看全盘。"
             else when (g) {
                 "正财", "偏财" -> "${role[i]}偏务实：${godUse(g)}，钱和现实感在这柱很重。"
                 "正官", "七杀" -> "${role[i]}讲规则责任：${godUse(g)}，压力与名分在这一步。"
@@ -92,7 +92,7 @@ object DestinySummary {
         out += Line("4. 五行偏枯（多什么、缺什么）",
             "木${cnt["木"]} 火${cnt["火"]} 土${cnt["土"]} 金${cnt["金"]} 水${cnt["水"]}。" +
             "${hi.key}最多(${hi.value})、${lo.key}最少(${lo.value})。多的那行是你的默认反应模式（${elementTrait(hi.key)}），少的是要刻意补的功课。" +
-            "是不是喜用看全局强弱，另见「喜用神」卡。",
+            "这行缺得到底要不要补，看「喜用神」那一栏的判定。",
             "【依据】八字五行计数；喜用需精确判定")
 
         // 5 大运
@@ -119,7 +119,7 @@ object DestinySummary {
         out += Line("6. $year 年（$ln）对你",
             "流年天干${g}：${godUse(g)}。地支${ln.branch}与夫妻宫${b.day.branch}：" +
             relation(BRANCH[ln.branch] ?: "土", BRANCH[b.day.branch] ?: "土") +
-            "。今年重点在「$g」代表的事上，但流年只是触发器，改不了大运底色。",
+            "。今年重点在「$g」代表的事上，流年只管这一年，十年基调看大运那条。",
             "【依据】流年干支十神 + 地支生克")
         return out
     }
@@ -197,7 +197,7 @@ object DestinySummary {
             "【依据】身宫由生月生时顺数")
 
         out += Line("3. 起运节奏（${c.ju.name}）",
-            "五行局${c.ju.name}，局数${c.ju.number}——约${c.ju.number}岁上第一个大限，每宫管十年。局数只管节奏不管好坏。",
+            "五行局${c.ju.name}，局数${c.ju.number}——约${c.ju.number}岁上第一个大限，每宫管十年。局数只定起运早晚，不代表命好命坏。",
             "【依据】命宫纳音定局，水二木三金四土五火六")
 
         c.palaces.forEach { p ->
@@ -214,7 +214,7 @@ object DestinySummary {
             out += Line("5. 这十年走哪宫（第${step+1}大限·${dx.name}）",
                 "大限在${dx.name}（${palaceUse(dx.name)}），${c.ju.number+(step-1)*10}岁起。" +
                 (if (dx.stars.isNotEmpty()) "宫里${dx.stars.joinToString("、")}——${starTrait(dx.stars.first()).substringBefore("；")}，这十年的事绕着这宫转。"
-                 else "宫内无主星，主题看对宫与三方，变动感强。") + " 大限说的是主题，不是好坏。",
+                 else "宫内无主星，主题看对宫与三方，变动感强。") + " 这十年讲的主题就在这一宫。",
                 "【依据】大限自命宫起每宫十年，阳男阴女顺行")
         } else out += Line("5. 当前大限", "约${c.ju.number}岁上大限，早年看命宫。", "【依据】五行局数定起大限")
 

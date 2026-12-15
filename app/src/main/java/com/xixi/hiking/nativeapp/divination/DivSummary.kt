@@ -67,15 +67,15 @@ object DivSummary {
         out += SummaryLine("这事怎么样",
             "落在「${p.name}」——${p.fortune.label}。${p.plain}")
         out += SummaryLine("关键看什么",
-            "落宫以时辰为主：${r.shichenName}时落${p.name}，${p.god}主事，${p.direction}方位、${p.element}行相关的线索值得留意")
-        // 匹配用户所选问事，取对应那条断语；未选则用白话总论
-        val matter = p.matters.firstOrNull { line ->
-            val key = question.take(2)
-            key.isNotBlank() && line.startsWith(key)
-        }
+            "${r.shichenName}时落${p.name}——${p.god}管这事，${p.direction}和${p.element}行是这卦的线索。" +
+            when (p.fortune) {
+                Fortune.GOOD -> "吉宫主事，方向是对的，别自己犹豫坏了事。"
+                Fortune.BAD -> "凶宫主事，先别急着上，把风险想清楚。"
+                else -> "平宫主事，成不成看你接下来怎么做，卦不偏向哪边。"
+            })
+        // 建议 = 宜忌直接给动作，不再复述断语
         out += SummaryLine("建议怎么做",
-            if (question.isNotBlank() && matter != null) "关于「$question」：${matter}"
-            else "宜：${p.yi}；忌：${p.ji}。应期：${p.timing}")
+            "该做：${p.yi}。别做：${p.ji}。时间上：${p.timing}。")
         return out
     }
 
