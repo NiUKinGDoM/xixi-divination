@@ -41,15 +41,20 @@ DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")
 
 
 def token() -> str:
-    """从 git credential 读 token（凭据管理器，不落盘）"""
+    """从 git credential 读 token（凭据管理器，不落盘）。
+
+    ★2026-12-19：原来只认 ghp_，但本机凭据管理器存的是 gho_（GitHub OAuth token），
+      同样能调 API，却导致发版直接失败。改为接受所有 GitHub token 前缀。
+    """
+    prefixes = ("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_")
     p = subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n",
                        text=True, capture_output=True, cwd=ROOT)
     for line in p.stdout.splitlines():
         if line.startswith("password="):
             t = line.split("=", 1)[1].strip()
-            if t.startswith("ghp_"):
+            if t.startswith(prefixes):
                 return t
-    raise RuntimeError("读不到 GitHub token（git credential fill 未返回 ghp_ token）")
+    raise RuntimeError("读不到 GitHub token（git credential fill 未返回有效的 GitHub token）")
 
 
 def opener(t: str):
