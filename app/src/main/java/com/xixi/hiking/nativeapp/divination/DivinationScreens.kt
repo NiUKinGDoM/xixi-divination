@@ -100,6 +100,35 @@ fun formatLunarBirthday(raw: String): String {
     return if (m in 1..12 && d in 1..30) "${y}年${months[m - 1]}月${days[d - 1]}" else raw
 }
 
+/**
+ * 设置页档案条目的描述，格式固定为「性别 · 生日 · 时辰 · 城市」。
+ * 四段各自算好，用同一个分隔符拼起来；城市没填就整段省略，不显示"未填城市"。
+ *
+ * 2026-12-19 修复：原来写在 UI 里，用 `+ if…else + if…else` 串起来，
+ * Kotlin 会把后半个 `if` 算进前一个 else 分支，导致时辰/城市丢失。
+ * 现在每段独立算、统一 join，下面 3 个测试锁住。
+ */
+fun formatProfileDesc(p: DivProfile): String {
+    // 生日：公历显示「公历日期（农历）」，农历旧档案提示要重选
+    val birthday = if (p.birthday.isBlank()) "未填生日"
+        else if (p.birthdayIsSolar) {
+            val bp = p.birthday.split("-")
+            val lunar = runCatching {
+                val l = LunarCalendar.fromSolar(bp[0].toInt(), bp[1].toInt(), bp[2].toInt(), 12)
+                formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))
+            }.getOrDefault(p.birthday)
+            "${p.birthday}（农历$lunar）"
+        } else "农历${formatLunarBirthday(p.birthday)}（旧，重选公历）"
+
+    // 时辰：没填也写出来，排盘前得知道要补
+    val hour = if (p.birthHour >= 0) "${p.hourName}时" else "未填时辰"
+
+    // 城市：钟点和城市都填了才算有效，否则省略
+    val parts = mutableListOf(p.gender, birthday, hour)
+    if (p.birthCity.isNotBlank() && p.birthMinute >= 0) parts += p.birthCity
+    return parts.joinToString(" · ")
+}
+
 /** 页面路由：一个东西一个页面 */
 sealed class DivPage {
     object Home : DivPage()
@@ -733,18 +762,7 @@ private fun SettingsScreen(
                 SettingsItem(
                     icon = Icons.Filled.Person,
                     title = p.nickname.ifBlank { "（未命名）" },
-                    desc = "${p.gender} · " + if (p.birthday.isBlank()) "未填生日" else
-                        if (p.birthdayIsSolar) {
-                            // 公历生日 → 系统 ICU 正向换算农历显示（唯一可靠方向）
-                            val bp = p.birthday.split("-")
-                            val lunar = runCatching {
-                                val l = LunarCalendar.fromSolar(bp[0].toInt(), bp[1].toInt(), bp[2].toInt(), 12)
-                                formatLunarBirthday("%04d-%02d-%02d".format(l.year, l.month, l.day))
-                            }.getOrDefault(p.birthday)
-                            "${p.birthday}（农历$lunar）"
-                        } else "农历${formatLunarBirthday(p.birthday)}（旧，重选公历）" +
-                        if (p.birthHour >= 0) " ${p.hourName}时" else " · 未填时辰" +
-                        if (p.birthCity.isNotBlank() && p.birthMinute >= 0) " · ${p.birthCity}" else "",
+                    desc = formatProfileDesc(p),
                     titleSuffix = if (p.id == currentId) "当前" else null,
                     topGap = 8,
                     onClick = { currentId = p.id; ProfileStore.setCurrent(ctx, p.id) },
