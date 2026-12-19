@@ -12,7 +12,7 @@
 
 **[GitHub Releases](https://github.com/NiUKinGDoM/xixi-divination/releases)**
 
-直接下载 APK 安装。当前版本：**v1.0.2.6**（versionCode 29，2026-12-15）。约 5.8MB（R8 混淆包）。
+直接下载 APK 安装。当前版本：**v1.0.2.7**（versionCode 30，2026-12-19）。约 5.8MB（R8 混淆包）。
 
 > APK 用 debug 签名（release 构建 + R8 混淆），可直接覆盖安装升级；数据保存在本机，覆盖安装不会丢。
 
