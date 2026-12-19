@@ -17,6 +17,11 @@ data class DivVersionNote(
 
 object DivChangelog {
     val versions = listOf(
+        DivVersionNote("v1.0.2.7", "2026-12-19",
+            fixed = listOf(
+                "修复设置页档案描述显示：公历档案原本看不到时辰和城市、填了时辰的农历旧档案看不到城市（字符串拼接优先级问题），现在四段完整显示"
+            )),
+
         DivVersionNote("v1.0.2.6", "2026-12-15",
             fixed = listOf(
                 "合盘总结自相矛盾（正文说「没对上」总结却说「符合期待」）：改用结构化判定，正文总结同源",
