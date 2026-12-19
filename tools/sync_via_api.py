@@ -34,7 +34,9 @@ def api(url, method="GET", body=None):
 
 def main():
     remote = sys.argv[1]
-    out = subprocess.run(["git", "diff", "--name-status", remote + "..HEAD"], cwd=ROOT,
+    # 2026-12-19：加 core.quotepath=false，否则 git 把中文路径输出成 \346\215\242 转义串，
+    # 脚本拿它当文件名会打不开（换电脑必读.txt 就中招，需单独手工传）。
+    out = subprocess.run(["git", "-c", "core.quotepath=false", "diff", "--name-status", remote + "..HEAD"], cwd=ROOT,
                          text=True, capture_output=True, check=True).stdout.strip().splitlines()
     print("同步 %d 个文件..." % len(out))
     ok = 0
