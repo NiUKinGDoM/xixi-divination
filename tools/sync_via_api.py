@@ -11,10 +11,12 @@ OWNER, REPO = "NiUKinGDoM", "xixi-divination"
 API = "https://api.github.com/repos/%s/%s/contents/" % (OWNER, REPO)
 
 def token():
+    # 2026-12-19：接受所有 GitHub token 前缀，本机凭据是 gho_ 不是 ghp_
+    prefixes = ("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_")
     p = subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n",
                        text=True, capture_output=True, cwd=ROOT)
     for line in p.stdout.splitlines():
-        if line.startswith("password=") and line.split("=",1)[1].strip().startswith("ghp_"):
+        if line.startswith("password=") and line.split("=",1)[1].strip().startswith(prefixes):
             return line.split("=",1)[1].strip()
     raise RuntimeError("no token")
 
