@@ -579,4 +579,47 @@ class DivinationTest {
         assertTrue(v.allFields.all { it.second.isNotBlank() })
         assertTrue(v.allFields.none { it.second.contains("看后天的经营") })
     }
+
+    // ── 档案描述拼接（回归：+ 与 if 优先级 bug）────────────────
+    // 背景：旧代码把「时辰」「城市」用 `+ if…else` 接在生日后面，Kotlin 会把它们
+    // 算进前一个 else 分支，结果公历档案看不到时辰/城市、填了时辰看不到城市。
+    // 现在四段各自算好、统一用「 · 」拼，下面三个测试分别锁住三种档案。
+
+    @Test
+    fun profileDesc_solarKeepsHourAndCity() {
+        // 公历档案：生日/时辰/城市三段都要在
+        val p = com.xixi.hiking.nativeapp.divination.DivProfile(
+            id = "u1", nickname = "甲", gender = "男", birthday = "1990-05-20",
+            birthHour = 6, birthdayIsSolar = true, birthMinute = 720, birthCity = "西安")
+        val d = com.xixi.hiking.nativeapp.divination.formatProfileDesc(p)
+        assertTrue("应含公历生日", d.contains("1990-05-20"))
+        assertTrue("应含时辰", d.contains("午时"))       // birthHour=6 → 午
+        assertTrue("应含城市", d.contains("西安"))       // 旧版这里会丢失
+        assertTrue("公历档案不该出现旧档案标注", !d.contains("旧，重选公历"))
+        assertEquals("四段应统一用 · 分隔", 4, d.split(" · ").size) // 性别/生日/时辰/城市
+    }
+
+    @Test
+    fun profileDesc_lunarOldKeepsHourAndCity() {
+        // 农历旧档案：生日后有「旧，重选公历」标注，时辰和城市仍要显示
+        val p = com.xixi.hiking.nativeapp.divination.DivProfile(
+            id = "u2", nickname = "乙", gender = "女", birthday = "1990-05-20",
+            birthHour = 0, birthdayIsSolar = false, birthMinute = 60, birthCity = "咸阳")
+        val d = com.xixi.hiking.nativeapp.divination.formatProfileDesc(p)
+        assertTrue("农历旧档案应标注", d.contains("旧，重选公历"))
+        assertTrue("应含时辰", d.contains("子时"))
+        assertTrue("应含城市", d.contains("咸阳"))       // 旧版填时辰时这里会丢失
+    }
+
+    @Test
+    fun profileDesc_missingFieldsShowFallback() {
+        // 缺字段：生日空白显示占位；没填时辰显示提示；城市没填就不显示城市段
+        val blank = com.xixi.hiking.nativeapp.divination.DivProfile("u3", "丙", "保密", "")
+        assertTrue(com.xixi.hiking.nativeapp.divination.formatProfileDesc(blank).contains("未填生日"))
+        val noHour = com.xixi.hiking.nativeapp.divination.DivProfile(
+            "u4", "丁", "男", "2000-01-01", birthHour = -1, birthdayIsSolar = true)
+        val d = com.xixi.hiking.nativeapp.divination.formatProfileDesc(noHour)
+        assertTrue("未填时辰应有提示", d.contains("未填时辰"))
+        assertTrue("没填城市不该出现任何城市名", !d.contains("西安") && !d.contains("咸阳"))
+    }
 }
