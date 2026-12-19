@@ -21,12 +21,12 @@
 | `divination/DestinyConclusion.kt` | 195 |  |
 | `divination/DestinyScreens.kt` | 266 | `DestinyScreen`、`BaZiPanel`、`ZiWeiPanel`、`SevenDayPanel`、`DestinyLines` |
 | `divination/DestinySummary.kt` | 235 |  |
-| `divination/DivChangelog.kt` | 243 |  |
+| `divination/DivChangelog.kt` | 248 |  |
 | `divination/DivChangelogDialog.kt` | 125 | `DivChangelogDialog`、`GroupLabel`、`Line` |
 | `divination/DivRecordStore.kt` | 72 |  |
 | `divination/DivRecordsScreen.kt` | 135 | `DivRecordsScreen` |
 | `divination/DivSummary.kt` | 98 |  |
-| `divination/DivinationScreens.kt` | 1141 | `formatLunarBirthday`、`DivinationApp`、`PageHeader`、`PageScaffold`、`SectionTitle`、`HomeScreen`、`EntryCard`、`CastScreen` … |
+| `divination/DivinationScreens.kt` | 1159 | `formatLunarBirthday`、`formatProfileDesc`、`DivinationApp`、`PageHeader`、`PageScaffold`、`SectionTitle`、`HomeScreen`、`EntryCard` … |
 | `divination/HePanEngine.kt` | 254 |  |
 | `divination/HePanScreen.kt` | 138 | `HePanScreen`、`ProfileChips`、`buildCharts` |
 | `divination/InsightCard.kt` | 96 | `InsightCard`、`InsightList` |
@@ -63,4 +63,4 @@
 | `ui/theme/Design.kt` | 130 |  |
 | `ui/theme/Theme.kt` | 277 | `AppTextScale`、`HikingTheme` |
 
-**合计 58 个文件、14481 行**
+**合计 58 个文件、14504 行**
