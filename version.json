@@ -1,8 +1,8 @@
 {
-  "tag": "v1.0.2.6",
-  "version": "1.0.2.6",
-  "apk": "xixi-divination-1.0.2.6.apk",
-  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.6/xixi-divination-1.0.2.6.apk",
-  "notes": "【修复】\n- 合盘总结自相矛盾（正文说「没对上」总结却说「符合期待」）：改用结构化判定，正文总结同源\n- 解读卡片视觉增强：整卡淡色底+左侧色条+实心编号+标题胶囊，一眼看清边界\n【优化】\n- 全部总结文案重写为具体判断与动作，删除「看后天经营/看流年引动/值得留意」等踢球话\n- 小六壬建议改为直接给宜/忌/应期动作；八字紫微结论删规则解释，只留该怎么做\n",
-  "published": "2026-12-15T14:10:50+08:00"
+  "tag": "v1.0.2.7",
+  "version": "1.0.2.7",
+  "apk": "xixi-divination-1.0.2.7.apk",
+  "url": "https://github.com/NiUKinGDoM/xixi-divination/releases/download/v1.0.2.7/xixi-divination-1.0.2.7.apk",
+  "notes": "【修复】\n- 修复设置页档案描述显示：公历档案原本看不到时辰和城市、填了时辰的农历旧档案看不到城市（字符串拼接优先级问题），现在四段完整显示\n",
+  "published": "2026-12-19T20:30:53+08:00"
 }
